@@ -139,7 +139,7 @@ no view labels, no panel numbers, no arrows, no measurement marks, no captions, 
 | 3–9 格多视图 / 故事板 | **Nano Banana Pro** | Seedream 5.0 Pro | 一次出多主体的能力目前最稳 |
 | 分区排版 + 中文文字（档案页/信息图） | **GPT Image 2** | Seedream 5.0 Pro | 排版服从性与中文字准 |
 | 多图参考下的人物一致性 | **Nano Banana Pro** | Seedream 5 Pro + 固定 seed | 多参考槽位语义成熟 |
-| 单图高质量写实 | Seedream 5 Pro / MJ `--style raw` | Flux | 不必用多格模型 |
+| 单图高质量写实 | Seedream 5 Pro / MJ V8.2 `--raw` | Flux | 不必用多格模型 |
 | 精确构图复刻 | SDXL + ControlNet | Flux + 参考图 | 多格图别用 SD 硬拼 |
 
 **给不支持多主体的模型写"共 4 格"，它照样给你单人图或拼贴。** 图式选错模型，提示词写得再对也白费。

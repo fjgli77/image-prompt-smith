@@ -147,7 +147,7 @@ python scripts/prompt_lint.py --file prompt.txt --json
 ```markdown
 ## 使用说明
 
-- **推荐平台**：Seedream 5.0 Pro（中文原生）｜备选：MJ v7 `--style raw`
+- **推荐平台**：Seedream 5.0 Pro（中文原生）｜备选：MJ V8.2 `--raw`
 - **已知风险**：
   1. 图内中文标题成功率约 60%，失败请用留白后期叠字
   2. 手部未入画，如需人物请单独生成

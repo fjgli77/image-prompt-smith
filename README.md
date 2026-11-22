@@ -55,6 +55,8 @@
 
 **一核多壳**：默认给「中文核心版 + 英文版 + 3 行适配说明」，覆盖 90% 模型——中文版给即梦 / 豆包 / Seedream / 万相 / 可灵 / Nano Banana，英文版给 MJ / Flux / SD / GPT Image。
 
+**转 MJ 不默认**：MJ 不是"高级版"，是另一种取舍。点名 MJ / 咒语 / 风格代码才转；只要"那种味道"就只借可视变量（光比、色温、焦段、颗粒），不搬 `--s/--raw`；要图内准确文字、精确版式、正交工程图则不转。判断与改写见 `references/17-mj-aesthetic.md`。
+
 ### 2｜图 → 词（反推）
 
 给一张图，还原出能再生成相似图的提示词。三把锁：
@@ -168,7 +170,7 @@ python scripts/prompt_lint.py --file prompt.txt --platform mj --json
 ```
 image-prompt-smith/            ← 仓库根 = Skill 根
 ├── SKILL.md                   主入口：主路径 + 反推 + 图型路由 + 11 格 + 30 条铁律
-├── references/                13 份通用参考
+├── references/                17 份通用参考
 │   ├── 01-intake.md           需求拆解与提问
 │   ├── 02-syntax.md           11 格画面语法
 │   ├── 03-dialects.md         20 家平台方言矩阵
@@ -185,6 +187,7 @@ image-prompt-smith/            ← 仓库根 = Skill 根
 │   ├── 14-compress.md         压缩规程（全平台上限矩阵 + 四档 + 六刀 + 红线）
 │   ├── 15-structured.md       结构化提示词（字段卡 + 散文互转 + 批量一致性）
 │   ├── 16-to-video.md         图生视频（运动五要素 + 首尾帧 + 六崩坏）
+│   ├── 17-mj-aesthetic.md     MJ 美学转换（三闸门判断 + 六档 + V8.2 参数 + sref）
 │   └── character/             34 份人物参考
 │       ├── image-types.md          36 种图型（核心）
 │       ├── body-parts.md           部位词法（头到脚，按景别裁剪）
@@ -235,6 +238,7 @@ image-prompt-smith/            ← 仓库根 = Skill 根
 | 文档 | 内容 |
 |---|---|
 | `docs/调研-生图提示词skill现状.md` | GitHub / Skill 市场 14 个同类项目对比，找出两个空位：症状诊断与机械校验 |
+| `docs/调研-MJ美学转换.md` | MJ V8.2 参数版本核对 + house aesthetic 机制 + 中文社区四种做法 + 开源工具只解决词库的结论 |
 | `docs/调研-短剧系skill生图可复用项.md` | 17 个短剧系仓库逐个体检，3 个可用、2 个部分可用 |
 | `docs/调研-3D动漫人物提示词.md` | 3D 动漫必须拆成五条互斥路线，否则等于随机 |
 | `docs/调研-特效提示词全网检索.md` | 特效要写"怎么发生"而不是"长什么样"，附实测干净率 |
@@ -260,7 +264,7 @@ image-prompt-smith/            ← 仓库根 = Skill 根
 ## 分支与版本
 
 - **`hey`**：开发分支，后续所有改动都提交在这里。
-- 当前版本 `v1.7`：新增 `genre-atlas.md`（24 类题材覆盖仙侠到 Y2K 到克苏鲁）+ 跨题材混搭机检；`v1.6`：按第四份盘点补玄幻/服装/场景/风格四类题材库（`fantasy-elements` / `scene-space` / `costume-structure` / `style-atlas`）、主流程加「锁定项提取」与「成图偏差回看」、新增 `prompt_diff.py` 锚点漂移核对、机检新增方位/数量/服装锚点检查与 `--energy epic` 档。`v1.5` 修机检误判，`v1.4` 低模与 text→3D，`v1.3` 图型库 34 种。
+- 当前版本 `v1.9.2`：新增 `17-mj-aesthetic.md`（三闸门判该不该转 + 六个美学档 + 源→MJ 改写 + sref 工作流），把 MJ 段从 v7 校正到 **V8.2**（`--cref/--oref/--q/--turbo/::` 均废，角色一致改 Edit Model），机检新增 `--mj-version` 与 MJ 参数体检。`v1.9.1` 结构化提示词 + 图生视频桥；`v1.9` 武器词法 + 面部十一格 + 鞋靴四层 + 全平台压缩；`v1.8` 吸收 5 份外部 skill；`v1.7` 24 类题材图鉴 + 跨题材机检；`v1.5` 修机检误判；`v1.4` 低模与 text→3D；`v1.3` 图型库 34 种。
 
 ## License
 

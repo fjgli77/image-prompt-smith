@@ -423,6 +423,20 @@ CONFLICTS = [
 NO_WEIGHT_PLATFORMS = {"mj", "flux", "nano_banana", "gpt_image", "seedream", "wanx", "ideogram"}
 NO_AR_PLATFORMS = {"sd", "flux", "nano_banana", "gpt_image", "seedream", "wanx", "ideogram"}
 
+# ---------------------------------------------------------------- MJ 参数表
+# 依据 references/17-mj-aesthetic.md §7.2/§7.3：V8.1/V8.2 用 Edit Model 取代 cref/oref，
+# 并移除 --q / --turbo / --stop 与多提示词 ::；V7 不认 --cref；V6 不认 --oref。
+MJ_LEGACY_BY_VERSION = {
+    "8": {"cref", "cw", "oref", "ow", "q", "turbo", "stop"},
+    "7": {"cref", "cw"},
+    "6": {"oref", "ow"},
+}
+MJ_PARAM_RE = re.compile(r"(?<![\w-])--([a-z][a-z0-9]*)")
+MJ_MULTI_RE = re.compile(r"\w\s*::\s*\d")
+MJ_SREF_CODE_RE = re.compile(r"--sref\s+(\d{3,})", re.I)
+MJ_NO_RE = re.compile(r"--no\s+([^\n\-]+)", re.I)
+CJK_RE = re.compile(r"[\u4e00-\u9fff]")
+
 
 # ---------------------------------------------------------------- 数据结构
 
@@ -534,7 +548,8 @@ def find_affirmed(text: str, terms: list[str]) -> list[str]:
 # ---------------------------------------------------------------- 检查
 
 def lint(text: str, platform: str = "unknown", purpose: str = "general",
-         length: str = "standard", energy: str = "restrained") -> Result:
+         length: str = "standard", energy: str = "restrained",
+         mj_version: str = "8.2") -> Result:
     text = (text or "").strip()
     res = Result(platform=platform, purpose=purpose, length=len(text), tier=length)
 
@@ -613,6 +628,60 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
     if platform == "sd" and not NEG_HEADER_RE.search(text) and len(text) > 60:
         res.issues.append(Issue("P1", "语法", "SD 未给反向字段",
                                 "补独立 negative：text, watermark, deformed, blurry"))
+
+    # 4.5) MJ 参数体检（版本相关，见 17-mj-aesthetic.md §七）
+    if platform == "mj":
+        ver = (mj_version or "8.2").strip()
+        major = ver.split(".")[0]
+        pset = {m.group(1).lower() for m in MJ_PARAM_RE.finditer(text)}
+
+        legacy = sorted(pset & MJ_LEGACY_BY_VERSION.get(major, set()))
+        if legacy:
+            res.issues.append(Issue(
+                "P0", "MJ",
+                f"MJ V{ver} 不支持：{' '.join('--' + p for p in legacy)}",
+                "V8 角色一致改用 Edit Model（图拖进 prompt，≤4 张）；版本差异见 17 §7.2/§7.3"))
+
+        if major == "8" and MJ_MULTI_RE.search(text):
+            res.issues.append(Issue("P0", "MJ", "MJ V8 不支持多提示词 `::` 权重",
+                                    "删 `::`，用词序前移加权；该语法只在 V6 有效"))
+
+        if "sref" in pset and "sw" not in pset:
+            res.issues.append(Issue("P2", "MJ", "`--sref` 未配 `--sw`",
+                                    "默认 100；轻染色 30–75，换皮 250–400，600+ 会抹掉主体细节"))
+        if MJ_SREF_CODE_RE.search(text) and "sv" not in pset:
+            res.issues.append(Issue("P2", "MJ", "用了数字风格码但没写 `--sv`",
+                                    "码只在 `--sv 4`/`6` 下解析，跨版本会漂；连模型版本一起记档"))
+
+        no_m = MJ_NO_RE.search(text)
+        if no_m:
+            items = [x for x in re.split(r"[,，]", no_m.group(1).strip()) if x.strip()]
+            if len(items) > 8:
+                res.issues.append(Issue("P2", "MJ", f"`--no` 列了 {len(items)} 项（建议 ≤8）",
+                                        "排除项过多会压掉场景名词；只留一定会出现的失败物"))
+
+        if "raw" not in pset and purpose in {"portrait", "ecommerce", "article", "avatar"}:
+            res.issues.append(Issue("P2", "MJ", "写实类用途未开 `--raw`",
+                                    "house aesthetic 会自动提亮、磨皮、加饱和；写实加 `--raw` + 低 `--s`"))
+
+        body = re.split(r"(?<![\w-])--[a-z]", text, maxsplit=1)[0]
+        words = re.findall(r"[A-Za-z][A-Za-z'\-]*", body)
+        if len(words) > 100:
+            res.issues.append(Issue("P0", "MJ", f"英文正文 {len(words)} 词（MJ 甜点 20–35）",
+                                    "按 14-compress.md 六刀压；MJ 超过 ~40 词开始混淆主体与背景"))
+        elif len(words) > 60:
+            res.issues.append(Issue("P1", "MJ", f"英文正文 {len(words)} 词，超出 MJ 甜点区（20–35）",
+                                    "删解释句与同义风格词，把控制收进 `--` 段"))
+
+        cjk = len(CJK_RE.findall(text))
+        if cjk >= 20 and cjk / max(1, len(text)) > 0.4:
+            res.issues.append(Issue("P2", "MJ", f"中文占比偏高（{cjk} 字）",
+                                    "MJ 英文识别更稳；中文专名可留，其余压成英文短句"))
+
+        first = re.search(r"(?<![\w-])--[a-z]", text)
+        if first and re.search(r"[。；;！？]", text[first.start():]):
+            res.issues.append(Issue("P1", "MJ", "参数后面还有正文",
+                                    "参数必须收尾；插在正文中间，后面的句子会被当成参数值丢掉"))
 
     # 5) 质量词堆砌
     q = find_terms(text, QUALITY_WORDS)
@@ -1206,6 +1275,37 @@ SELF_TESTS = [
                  "左上45度柔光，85mm，3D 国漫，无文字。"),
         "platform": "seedream", "purpose": "portrait", "expect_no_code": "数量",
     },
+    {
+        "name": "MJ V8：--cref 已废（P0）",
+        "text": ("editorial portrait of a woman in a black coat, 85mm, window light from left "
+                 "--ar 3:4 --raw --cref https://example.com/a.jpg --v 8.2"),
+        "platform": "mj", "purpose": "portrait", "expect_code": "MJ", "expect_min_p0": 1,
+    },
+    {
+        "name": "MJ V8：多提示词 :: 失效（P0）",
+        "text": ("a woman in a black coat::2 a rainy street::1, 85mm, neon reflections "
+                 "--ar 3:4 --raw --v 8.2"),
+        "platform": "mj", "purpose": "general", "expect_code": "MJ",
+    },
+    {
+        "name": "MJ：数字风格码缺 --sv",
+        "text": ("editorial portrait of a woman, 85mm, soft window light "
+                 "--ar 4:5 --raw --sref 1234567890 --sw 120"),
+        "platform": "mj", "purpose": "general", "expect_code": "MJ",
+    },
+    {
+        "name": "MJ：英文正文超 60 词",
+        "text": ("a woman in a black coat standing on a wet street at night " * 6
+                 + "--ar 3:4 --raw"),
+        "platform": "mj", "purpose": "general", "expect_code": "MJ",
+    },
+    {
+        "name": "MJ V7：--oref 应放过（版本感知）",
+        "text": ("editorial portrait of a woman, 85mm, window light from left "
+                 "--ar 3:4 --oref https://example.com/a.jpg --ow 200 --v 7"),
+        "platform": "mj", "purpose": "general", "expect_no_code": "MJ",
+        "mj_version": "7",
+    },
 ]
 
 
@@ -1213,7 +1313,8 @@ def self_test() -> int:
     failed = 0
     for case in SELF_TESTS:
         r = lint(case["text"], case["platform"], case["purpose"],
-                 case.get("length", "standard"), case.get("energy", "restrained"))
+                 case.get("length", "standard"), case.get("energy", "restrained"),
+                 case.get("mj_version", "8.2"))
         p0 = r.counts["P0"]
         ok = True
         if "expect_max_p0" in case and p0 > case["expect_max_p0"]:
@@ -1251,6 +1352,8 @@ def main(argv: list[str] | None = None) -> int:
                    help="长度档位：short 标签派 / standard 默认 / long 长中文描述")
     p.add_argument("--energy", default="restrained", choices=["restrained", "epic"],
                    help="特效强度档：restrained 立绘/写真（默认）/ epic 战斗 KV 允许多一层")
+    p.add_argument("--mj-version", default="8.2", choices=["6", "7", "8.1", "8.2"],
+                   help="Midjourney 版本（默认 8.2）：决定哪些参数算废弃")
     p.add_argument("--stdin", action="store_true",
                    help="从管道读入提示词（需显式开启；无参数时不再自动读 stdin，避免卡住）")
     p.add_argument("--json", action="store_true", help="输出 JSON")
@@ -1279,7 +1382,7 @@ def main(argv: list[str] | None = None) -> int:
         print("\n提示：长中文提示词建议用 --file 读文件，避免命令行转义；管道输入请加 --stdin。")
         return 2
 
-    res = lint(text, args.platform, args.purpose, args.length, args.energy)
+    res = lint(text, args.platform, args.purpose, args.length, args.energy, args.mj_version)
     print(render(res, as_json=args.json))
     return 0 if res.counts["P0"] == 0 else 1
 

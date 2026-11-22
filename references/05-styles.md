@@ -205,7 +205,7 @@ casual smartphone photo, slightly off-kilter, unedited colors, practical indoor 
 
 | 风格族 | 最适合 | 不建议 |
 |---|---|---|
-| 写实摄影 | Seedream 5 / MJ `--style raw` / Flux | 老版二次元模型 |
+| 写实摄影 | Seedream 5 / MJ V8.2 `--raw` / Flux | 老版二次元模型 |
 | 二次元 | 动漫专用模型 / SDXL 动漫底模 | MJ（会带 MJ 味）/ GPT Image |
 | 平面设计 | Seedream 5 / Ideogram / GPT Image | Flux（太写实） |
 | 3D 渲染 | MJ / Seedream / Flux | 动漫底模 |

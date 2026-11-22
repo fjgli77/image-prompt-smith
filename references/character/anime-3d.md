@@ -245,7 +245,7 @@ fine airborne dust in light shafts, shallow depth of field, no visible polygons
 |---|---|---|
 | **Seedream 5 / 即梦 / 豆包** | 中文，结构句 + 具体数值 | 中文原生最强；"3D 动漫"要写"3D 三维卡通建模 + 国风三维动画渲染" |
 | **Nano Banana Pro** | 英文结构化长指令 | 能吃建模/渲染术语，多视图一致性最好 |
-| **Midjourney v7** | 英文短句 + 建模语义 | 写 `--style raw` 更少 MJ 味；参数以官方为准，别抄旧版 `--v 6.6` |
+| **Midjourney V8.2** | 英文短句 + 建模语义 | 写 `--raw` 更少 MJ 味；3D 动漫走 `--niji 7` 或写 PBR 词；参数以官方为准，别抄 V6 语法 |
 | **SDXL / ComfyUI** | 标签 + 动漫底模 + LoRA | 建模术语当噪声；靠 LoRA 定路线，权重 0.6–0.9 |
 | **Flux** | 完整英文句 | 字面理解强，别堆咒语 |
 

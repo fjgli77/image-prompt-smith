@@ -353,7 +353,7 @@
 |---|---|
 | 画幅 | `3:4` `1:1` `16:9` `2.35:1` `9:16`（不要写"竖版"） |
 | 分辨率 | `2K` / `4K`（Seedream、Nano Banana 支持；MJ 用 `--ar` 决定比例，尺寸靠 upscale） |
-| 平台参数 | MJ：`--ar 3:4 --style raw --stylize 250 --no text`；SD：CFG 4–7、steps 25–35、DPM++ 2M Karras |
+| 平台参数 | MJ（V8.2）：`--ar 3:4 --raw --s 250 --no text`；SD：CFG 4–7、steps 25–35、DPM++ 2M Karras |
 | 种子 | 需要复现时固定 seed；改词对比时固定 seed 只改一处 |
 
 **常见错误**：把平台参数写进正文（`--ar 3:4` 出现在 SD 提示词里会被当标签）。

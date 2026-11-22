@@ -9,7 +9,7 @@
 
 | 平台 | 语言 | 语序 | 权重语法 | 反向 | 文字能力 | 建议长度 | 心法 |
 |---|---|---|---|---|---|---|---|
-| **Midjourney v7** | 英文优先 | 短句，主体最前 | `::` 分段权重；不吃 `(x:1.3)` | `--no xxx` | 中（英文短词） | 20–60 词 | 像写摄影brief，不像堆标签 |
+| **Midjourney V8.2**（默认） | 英文优先 | 短句，主体最前 | `::` 已废（V6 专属）；靠词序加权 | `--no xxx` | 中（英文短词） | 20–35 词 | 像写摄影brief，不像堆标签 |
 | **SDXL / ComfyUI** | 英文 | 标签串 + 权重括号 | `(word:1.2)` `((word))` | 独立 negative 字段 | 弱 | 40–80 标签 | 精确控制，靠 negative 与 seed |
 | **Flux.2 / Flux dev** | 英文 | 完整句，字面理解 | 不吃权重 | 无独立反向，写正向否定句 | 较强 | 30–80 词 | 说什么画什么，少写废话 |
 | **Nano Banana Pro**（Gemini 3 Pro Image） | 中英皆可，英文更精确 | 结构化长指令（可分段/JSON） | 不吃权重 | 写"禁止项"段落 | 强 | 100–300 词 | 当需求文档写，可给约束清单 |
@@ -23,19 +23,36 @@
 
 ## 二、逐个平台的改写法
 
-### Midjourney v7
+### Midjourney V8.2（2026-07-24 起默认）
+
+> 转换与判断（该不该转、转的时候丢什么、六个美学档）见 **`17-mj-aesthetic.md`**。这里只给方言写法。
 
 **要做**：
-- 英文，短句，主语在前
+- 英文，短句，**主体必须在前 20 词**；镜头词紧跟主体（第 2–3 位），风格锚收尾
 - 用摄影/艺术专有名词（`Kodak Portra 400`、`Rembrandt lighting`、`editorial photography`）
-- 参数放末尾：`--ar 3:4`、`--style raw`（更写实、少 MJ 味）、`--stylize 50–300`（越低越听话）、`--chaos 0–20`、`--no text, watermark`
-- 一致性：`--sref <图URL>` 定风格，`--cref <图URL>` 定人，`--cw 0–100` 控制是否连衣服一起参考
-- 复现：`--seed 12345`
+- 参数放末尾，**≤5 个**：`--ar 3:4`、`--raw`（关掉 house aesthetic，写实必开）、`--s 50–300`（越低越听话）、`--c 0–20`、`--no text, watermark`
+- 风格一致：`--sref <图URL 或 数字码>` + `--sw 0–1000`（默认 100）
+- 角色/物体一致：**V8 用 Edit Model**——把图拖进 prompt（最多 4 张）+ 一句话说明"保留什么、改什么"；`--oref` 只在 V7 可用
+- 探索：`--draft`（网页端一次 24 张）、`--hd`（2048px 出图，V8.1+）
+- 复现：`--seed 12345`，并同时记下模型版本与 `--sv`
+
+**版本分水岭（照抄旧教程前先看这张）**：
+
+| 能力 | V6 | V7 | **V8.1 / V8.2** |
+|---|---|---|---|
+| 角色一致 | `--cref` `--cw` | `--oref` `--ow` | **Edit Model（≤4 张图 + `--edit`）** |
+| 多提示词 `::` | 有 | 无 | **无** |
+| `--q` / `--turbo` | 有 | 有 | **无** |
+| `--hd` / `--sd` | — | — | **有**（2K） |
+| `--sref` `--sw` | 有 | 有 | 有（数字码需 `--sv 4` 或 `6`） |
+| 动画模型 | `--niji 6` | `--niji 6` | `--niji 7` |
 
 **别做**：
 - ❌ 堆 SD 标签（`masterpiece, best quality, 8k, ultra detailed`）→ MJ 会当噪声
-- ❌ 用 `(word:1.3)` → 无效
+- ❌ 用 `(word:1.3)` 或 `a::2 b::1` → V8 无效
 - ❌ 写 `negative prompt:` → 无效，只有 `--no`
+- ❌ 在 V8 写 `--cref / --oref / --q / --turbo / --stop` → 报错或被静默忽略
+- ❌ 用 `--s 1000` 解决"不够好看" → 拿遵从度换画意，改词更便宜
 
 **示例改写**
 
@@ -45,7 +62,7 @@
 editorial still life photo, a ceramic cup of black coffee on a weathered oak table,
 dried maple leaves scattered, autumn morning light raking from the left window,
 warm amber and oat tones, 85mm lens, f/2.8, shallow depth of field,
-generous empty space on the upper third --ar 3:4 --style raw --stylize 150 --no text
+generous empty space on the upper third --ar 3:4 --raw --s 150 --no text
 ```
 
 ### MJ 附：电影外景剧照骨架（整段可粘）
@@ -58,7 +75,7 @@ Cinematic film still, documentary decisive moment shot, eye-level human perspect
 Character: {char}
 Environment & Atmosphere: {env}
 Natural physical lighting driven by scene ambient light, realistic shadow layering, accurate material reflection, subtle atmospheric haze, faint natural Tyndall effect, lifelike skin micro-texture, natural restrained facial expression.
-Shot on ARRI Alexa Mini LF, natural 35mm film grain, authentic Kodak cinematic color grading, pure on-location real photography texture, photorealistic, high detail, --ar {ratio} --style raw
+Shot on ARRI Alexa Mini LF, natural 35mm film grain, authentic Kodak cinematic color grading, pure on-location real photography texture, photorealistic, high detail, --ar {ratio} --raw --s 150
 ```
 
 负向单起一行，**不塞进正向，也不加权重**（`--no` 已是负权重处理）：
@@ -325,9 +342,9 @@ Change only the background.
 | 赌画面内真实中文 | Seedream 5.0 Pro | GPT Image（弱） |
 | 人物多图一致性 | Nano Banana Pro（多图参考） | Seedream 5 Pro + seed |
 | 复杂多物体排版（信息图） | Seedream 5.0 Pro | Nano Banana Pro |
-| 写实摄影质感/肤色 | Seedream 5.0 Pro | MJ v7 `--style raw` |
+| 写实摄影质感/肤色 | Seedream 5.0 Pro | MJ V8.2 `--raw` |
 | 精确构图控制 | SDXL + ControlNet | Flux + 参考图 |
-| 艺术风格探索 | MJ v7 `--sref` | Flux |
+| 艺术风格探索 | MJ V8.2 `--sref` | Flux |
 | 快速草稿 | Nano Banana 2 Lite / Seedream Flash | MJ `--draft` |
 | 按指令精细改图 | **GPT Image**（七段编辑式） | Nano Banana Pro |
 | **中文写实人像 / 纪实生活感** | **可灵 Image 4.0** | Seedream 5.0 Pro |

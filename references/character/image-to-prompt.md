@@ -155,7 +155,7 @@
 | 去向 | 适配要点 |
 |---|---|
 | 中文平台（即梦/豆包/Seedream/万相/可灵） | 中文自然语言，主语在前，逐项写清；删掉英文参数 |
-| Midjourney | 压到 60 词内，短句 + `--ar` + `--style raw` + `--no` |
+| Midjourney | 压到 20–35 词，短句 + `--ar` + `--raw` + `--s` + `--no`；该不该转见 `17-mj-aesthetic.md` §一 |
 | SDXL / ComfyUI | 英文标签 + 权重 + 独立 negative |
 | Flux / Ideogram | 英文完整句；**多数 Flux 实现无负向**，改正面禁令 |
 | Nano Banana / GPT Image / Imagen | 英文结构化长句，可分段；支持参考图时优先"图 + 文字指令" |
@@ -303,7 +303,7 @@ cinematic half-body portrait, a young woman with a mechanical left arm
 cyan-magenta neon key light from the right at 90 degrees, faint 3200K warm fill from left,
 1:6 lighting ratio, 9000K, dark shadows with detail, 85mm f/2 shallow depth of field,
 subject right of center, neon bokeh negative space on the left, subtle grain
---ar 3:4 --style raw --no text, watermark, logo, extra limbs
+--ar 3:4 --raw --s 120 --no text, watermark, logo, extra limbs
 ```
 
 **交付附注**：
