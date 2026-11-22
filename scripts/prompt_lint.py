@@ -437,6 +437,27 @@ MJ_SREF_CODE_RE = re.compile(r"--sref\s+(\d{3,})", re.I)
 MJ_NO_RE = re.compile(r"--no\s+([^\n\-]+)", re.I)
 CJK_RE = re.compile(r"[\u4e00-\u9fff]")
 
+# ---------------------------------------------------------------- CG 体检
+# 依据 references/18-cg.md：一个主引擎（可加一个材质引擎）、材质 3–4 种、
+# SSS 必须配定向光；多条并行时表面质感会糊。触发词命中才检查，避免误伤普通词条。
+CG_TRIGGER_RE = re.compile(
+    r"(?<![a-z])(cg|3d\s*render|unreal|ue5|octane|redshift|arnold|v-?ray|cycles|keyshot|corona|pbr|hard[- ]?surface)(?![a-z])"
+    r"|次世代|次时代|硬表面|CG\s*渲染|3D\s*渲染|三维渲染|3D\s*建模|CG\s*质感", re.I)
+CG_ENGINES = {
+    "octane": "Octane", "redshift": "Redshift", "arnold": "Arnold",
+    "v-ray": "V-Ray", "vray": "V-Ray", "cycles": "Cycles",
+    "unreal": "UE5", "ue5": "UE5", "keyshot": "KeyShot", "corona": "Corona",
+}
+CG_MATERIALS = [
+    "不锈钢", "铝", "钛", "黄铜", "金属", "陶瓷", "玻璃", "橡胶", "皮革", "布料", "织物",
+    "木材", "石材", "塑料", "宝石", "金属拉丝",
+    "metal", "aluminum", "titanium", "brass", "ceramic", "glass", "rubber",
+    "leather", "fabric", "wood", "stone", "plastic", "resin",
+]
+SSS_WORDS = ["次表面", "subsurface scattering", "sss"]
+CG_LIGHT_RE = re.compile(
+    r"(studio lighting|softbox|key light|rim light|window light|主光|侧光|逆光|顶光|定向光|45°)", re.I)
+
 
 # ---------------------------------------------------------------- 数据结构
 
@@ -682,6 +703,32 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
         if first and re.search(r"[。；;！？]", text[first.start():]):
             res.issues.append(Issue("P1", "MJ", "参数后面还有正文",
                                     "参数必须收尾；插在正文中间，后面的句子会被当成参数值丢掉"))
+
+    # 4.6) CG 体检（见 18-cg.md §二/§三/§九）
+    if CG_TRIGGER_RE.search(text):
+        engines = []
+        for key, label in CG_ENGINES.items():
+            if re.search(r"(?<![a-z])" + re.escape(key) + r"(?![a-z])", low):
+                if label not in engines:
+                    engines.append(label)
+        if len(engines) >= 3:
+            res.issues.append(Issue("P1", "CG", f"并列了 {len(engines)} 个引擎：{'/'.join(engines)}",
+                                    "多引擎互相抵消，表面质感会糊；留 1 主 + 至多 1 辅（场景引擎 + 材质引擎）"))
+        elif len(engines) == 2:
+            res.issues.append(Issue("P2", "CG", f"两个引擎：{'/'.join(engines)}",
+                                    "确认是『场景 + 材质』分工（如 UE5 + Octane），并固定先后顺序"))
+
+        if find_terms(text, SSS_WORDS) and not (LIGHT_DIR_RE.search(text) or CG_LIGHT_RE.search(text)):
+            res.issues.append(Issue("P1", "CG", "写了 SSS 次表面散射，但没有定向光",
+                                    "SSS 依赖光才有透光；补 `soft key light from 45°` 或 `studio lighting`，否则一片死白"))
+
+        mats = []
+        for m in CG_MATERIALS:
+            if re.search(r"(?<![a-z])" + re.escape(m) + r"(?![a-z])", low) and m not in mats:
+                mats.append(m)
+        if len(mats) >= 5:
+            res.issues.append(Issue("P2", "CG", f"材质 {len(mats)} 种：{'、'.join(mats[:5])}",
+                                    "材质 3–4 种为上限，多了变噪声；每件写『本体 + 状态 + 缺陷』"))
 
     # 5) 质量词堆砌
     q = find_terms(text, QUALITY_WORDS)
@@ -1305,6 +1352,24 @@ SELF_TESTS = [
                  "--ar 3:4 --oref https://example.com/a.jpg --ow 200 --v 7"),
         "platform": "mj", "purpose": "general", "expect_no_code": "MJ",
         "mj_version": "7",
+    },
+    {
+        "name": "CG：三个引擎并列",
+        "text": ("产品 CG，Octane 渲染，Unreal Engine 5，V-Ray，阳极氧化铝机身，"
+                 "左侧 45° 柔光箱，85mm f/8，3:4"),
+        "platform": "seedream", "purpose": "ecommerce", "expect_code": "CG",
+    },
+    {
+        "name": "CG：SSS 没配定向光",
+        "text": ("3D 渲染，subsurface scattering 皮肤，陶瓷质感，85mm，浅景深，3:4"),
+        "platform": "seedream", "purpose": "portrait", "expect_code": "CG",
+    },
+    {
+        "name": "CG：单引擎 + 材质三件应放过",
+        "text": ("产品 CG，KeyShot 渲染。哑光黑桌面音箱放在磨砂石台上。"
+                 "材质：阳极氧化铝网罩（细密网孔、边缘微磨损）；黑色硅胶底座；顶面玻璃触控板带 clearcoat。"
+                 "光：左前方 45° 大面积柔光箱，5600K。镜头：85mm f/8，略俯 15°，旁边一枚硬币。3:4，无文字。"),
+        "platform": "seedream", "purpose": "ecommerce", "expect_no_code": "CG",
     },
 ]
 

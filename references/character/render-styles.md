@@ -57,6 +57,7 @@ detailed skin texture with pores and fine vellus hair, realistic eyes with catch
 soft global illumination, cinematic rim light, 8K, ray tracing, depth of field
 ```
 - **关键**：必须写 `subsurface scattering`（皮肤透光）+ `PBR` + `Unreal Engine/octane`，否则皮肤像塑料。
+- **再深一层**：路线选择、引擎配对（UE5+Octane/V-Ray/Redshift/Arnold）、材质六开关、尺度锚，见 `18-cg.md`。本节只解决"是不是 3D 写实"。
 - **头身比**：`7.5-head-tall, realistic human proportions`（**必写**，否则模型往可爱漂）。
 - **隔离反向词**：`anime, cartoon, chibi, cel shading, flat color, sticker, plastic toy`
 - 代表模型：MJ 写实、Seedream 3D、SDXL RealVisXL、Flux 写实 LoRA。

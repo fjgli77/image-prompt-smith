@@ -95,6 +95,8 @@ casual smartphone photo, slightly off-kilter, unedited colors, practical indoor 
 
 ## 四、3D / CG 族
 
+> 本节是**快速词块**。要选路线（影视/次世代/国漫/卡通/黏土/硬表面/概念）、挑引擎、把材质写到物理颗粒度，走 `18-cg.md`。
+
 | 子族 | 提示词块 | 用途 | 隔离反向 |
 |---|---|---|---|
 | 产品级 3D | `Octane 渲染，PBR 材质，全局光照，次表面散射，真实反射` / `octane render, PBR materials, GI, subsurface scattering` | 产品概念、KV | `illustration, flat, 2d` |
