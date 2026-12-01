@@ -130,6 +130,10 @@ garbled text, misspelled words, misaligned blocks, overlapping panels, inconsist
 deformed face, asymmetric eyes, bad anatomy, bad hands, missing fingers, extra fingers, fused fingers, long neck, cross-eyed, mutated hands
 ```
 
+> ⚠️ **条件化的一条**：`asymmetric eyes`（含 `different eye color`、`mismatched eyes`）是防大小眼的护栏，但**角色设定为异瞳 / 单边入魔眼时必须删掉**，否则设定与护栏互殴，出图会"有时异瞳、有时对称"。异瞳写法见 `eyes.md` §三。
+>
+> ✅ **普通角色可再加一条 `heterochromia`**——这是防"两眼颜色不一致"最有效的一条反向词（动漫与 3D 档尤其明显）。异瞳角色当然必须删。
+
 ---
 
 ## 三、平台参数建议

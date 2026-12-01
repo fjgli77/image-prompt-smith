@@ -83,6 +83,25 @@
 
 **铁律**：特征不超过两处；位置写死；跨图不改。
 
+### 5.1 一个"不对称"特征 = 从路人到角色
+
+> 只写 `beautiful eyes` 没用——模型理解的是"画好看的眼睛"，不是"画有辨识度的角色"。
+> 加一个**左右不对称**的特征，脸立刻从路人变成有故事的人。差距肉眼可见。
+
+| 锚点 | 写法 | 强度 |
+|---|---|---|
+| 异瞳 | `heterochromia, ice-blue left and amber-gold right` | ★★★（最强，详见 `eyes.md`） |
+| 单侧疤 | `thin scar across the left eyebrow` | ★★★ |
+| 单瞳微浅 | `one pupil slightly lighter than the other` | ★★（微观不自然感，比全变色高级） |
+| 单侧泪痣 | `small mole below the left eye` | ★★ |
+| 眉尾断截 | `a gap near the tail of the right brow` | ★★ |
+| 缺犬齿 | `one missing canine, visible when smiling` | ★ |
+| 单耳多孔 | `three piercings on the left ear only` | ★ |
+
+**选一条就够，选两条以上会让模型只记住最后一条**；位置必须写到"左/右"。
+
+> ⚠️ **异瞳与反向词冲突**：人像反向词表里的 `asymmetric eyes`、`different eye color` 对普通角色是护栏，**对异瞳角色是直接杀死设定**。用异瞳必须删掉这两条。
+
 ---
 
 ## 六、3D 国漫脸专用写法
@@ -104,7 +123,7 @@
 
 ---
 
-## 七、崩坏点（6 条）
+## 七、崩坏点（8 条）
 
 | # | 崩坏 | 根因 | 写法 |
 |---|---|---|---|
@@ -114,6 +133,8 @@
 | 4 | 3D 国漫出成日式 | 画风词混写 | `PBR` 与 `anime/cel shading` 不同现 |
 | 5 | 年龄与脸不匹配 | 只写年龄不写比例 | 用中庭/眼距/人中去兑现年龄 |
 | 6 | 表情把脸改了 | 表情写太大（大笑/大哭） | 只改眉眼嘴，不动骨相 |
+| 7 | **异瞳设定时有时无** | 反向词里有 `asymmetric eyes` / `different eye color` | 删掉该两条（见 §5.1 警示） |
+| 8 | **一张"平均脸"，谁都像又谁都不像** | 只写 `Asian face` / `东方骨相`，没落到形状 | 换成 `oval face` / `long face with tapered jaw` 等形状词 + 一个不对称特征 |
 
 ---
 

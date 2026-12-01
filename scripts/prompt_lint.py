@@ -635,6 +635,16 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
         if hit_a and hit_b:
             res.issues.append(Issue("P0", "冲突", f"{name}：『{hit_a[0]}』与『{hit_b[0]}』同时出现", hint))
 
+    # 3.5) 异瞳 vs 反向词（设定与护栏互殴；见 references/character/eyes.md §3.3）
+    hetero = find_terms(text, ["异瞳", "异色瞳", "双色瞳", "heterochromia"])
+    if hetero:
+        killers = [w for w in ["asymmetric eyes", "different eye color", "mismatched eyes",
+                               "大小眼", "两眼颜色不同"] if w in low]
+        if killers:
+            res.issues.append(Issue("P1", "冲突",
+                                    f"异瞳设定撞反向词：『{hetero[0]}』与『{killers[0]}』",
+                                    "异瞳角色必须删掉 asymmetric eyes / different eye color，否则设定时有时无"))
+
     # 4) 平台语法
     if platform in NO_WEIGHT_PLATFORMS and WEIGHT_RE.search(text):
         res.issues.append(Issue("P0" if platform == "mj" else "P1", "语法",
@@ -1370,6 +1380,18 @@ SELF_TESTS = [
                  "材质：阳极氧化铝网罩（细密网孔、边缘微磨损）；黑色硅胶底座；顶面玻璃触控板带 clearcoat。"
                  "光：左前方 45° 大面积柔光箱，5600K。镜头：85mm f/8，略俯 15°，旁边一枚硬币。3:4，无文字。"),
         "platform": "seedream", "purpose": "ecommerce", "expect_no_code": "CG",
+    },
+    {
+        "name": "异瞳：撞反向词 asymmetric eyes 应报冲突",
+        "text": ("异色瞳角色特写，左眼冰蓝右眼蜜金，冷白皮，85mm 半身，45° 侧光，"
+                 "dramatic portrait，2:3。反向：asymmetric eyes, deformed face"),
+        "platform": "sd", "purpose": "portrait", "expect_code": "冲突",
+    },
+    {
+        "name": "异瞳：删掉护栏词后应放过",
+        "text": ("异色瞳角色特写，heterochromia，左眼冰蓝右眼蜜金，冷白皮，85mm 半身，"
+                 "45° 侧光，dramatic portrait，2:3。反向：deformed face, cross-eyed"),
+        "platform": "sd", "purpose": "portrait", "expect_no_code": "异瞳设定撞反向词",
     },
 ]
 

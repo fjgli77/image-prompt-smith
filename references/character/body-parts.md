@@ -151,6 +151,40 @@
 
 `extra fingers, fused fingers, six fingers, missing fingers, malformed hands, claw hands, merged knuckles`
 
+### 6.5 崩坏根因（先认清，再谈词）
+
+模型并不"数手指"，而是按像素统计猜数量与位置。三个成因：① 手部训练样本远少于人脸；② 姿态/角度/遮挡组合爆炸；③ **手在画面里太小**（全身图常只占几十像素）。
+
+→ 结论：**提示词只能压概率，不能根治。** 分辨率、蒙版、幅度才是收口手段。
+
+### 6.6 修手四步（比重抽便宜一半）
+
+| 步 | 动作 | 参数 |
+|---|---|---|
+| ① 框区 | 硬边画笔画全异常指与掌缘，**向外多扩一圈**（约 20%，或手周 1.5 倍区域） | 模糊度 0 / 边缘微羽化 |
+| ② 压幅度 | 幅度锁 **0.35–0.45** | 0.3 以下不动，0.5 以上会连带改衣袖 |
+| ③ 换词 | 重绘区提示词**只留手**，删掉人物与服装描述 | `detailed hand holding collar, five fingers` |
+| ④ 验收 | 放大 100% 数指头 | 见 6.7 |
+
+> 重绘幅度不是越大越用力，是越小越听指挥。0.5 → 0.38 解决过"杯把穿过无名指"。
+
+**能开工具就开**：ControlNet `openpose` 手部 21 关键点（权重 1.0）／`depth_hand_refiner` 预处理／ComfyUI **Hand Refiner** 节点（先拟合 3D 手网格再贴回，当前 SOTA）／MJ `Vary (Region)` 框手（选区占画面 20%–50%）／Flux Fill 指令式 `fix the left hand` + 手部 mask。
+
+### 6.7 验收清单（100% 放大看）
+
+1. 五指 + 一根拇指与其余四指**对生**
+2. 每指**三个**弯，不是两个也不是四个
+3. 腕到前臂连接干净（**断腕是第二常见崩坏**）
+4. 指甲比例合理，没"长在错的关节上"
+5. 握持关系没串（指头没穿过物体）
+
+### 6.8 出图参数（降废率）
+
+- 分辨率 **≥ 768**（低于此手部像素不足，再好的词也救不了）
+- 采样步数 28–32；**一次只让一只手做动作**
+- 图生图垫实拍底图时，重绘幅度 0.55 起手
+- 出图后**先把手截出来单独看**再筛，缩略图上六指根本看不出来
+
 **崩坏**：写"修长的手指"→ 指节消失；写"手势自然"→ 随机手势；不写拇指位置 → 拇指长在掌心。
 
 ---
@@ -166,6 +200,52 @@
 | 鞋 | 款式+材质+磨损 | `worn leather boots, scuffed toe, visible stitching` | `clean boot shape, matte leather` |
 
 **崩坏**：全身图不写膝位置 → 腿长得像两根棍；不写鞋 → 脚变成一团；写"高跟鞋"不写跟高 → 站姿前倾。
+
+### 7.1 足与脚趾（赤足专章：比手更难，成功率约六成）
+
+**必写四件**（不写必崩）：
+
+```
+bare feet, five toes on each foot, visible arch of foot,
+prominent ankle bone, defined heel, natural foot anatomy
+```
+
+| 词 | 不写会怎样 |
+|---|---|
+| `five toes on each foot` | 四趾 / 六趾 / 七趾，**明确数字是唯一防数错手段** |
+| `arch of foot`（足弓） | 脚底一块平板，整只脚失去立体 |
+| `ankle bone`（踝骨） | 脚踝画成光滑圆柱，真人两侧有骨突 |
+| `defined heel` | 脚跟与小腿连成一根管子 |
+
+> **别写** `perfect feet` / `beautiful feet`——模型理解成"光滑无瑕"，出塑料脚。
+
+**光影三件套**（立体感 +五成）：`soft shadow under medial arch`（足内侧纵弓下）／`subtle highlight along top of foot following bone structure`（脚背沿骨）／`ambient occlusion between toes`（趾缝）。
+
+**肤色材质**：`warm gradient from ankle to toes, slightly pinker at toe tips`（踝到趾的暖渐变）＋`visible veins on top of foot with subtle blue-green tint`（脚背静脉）＋`soft sheen without oiliness`（要柔光不要油光，写 `oily skin` 会出抹了油的脚）。
+
+**视角比词更重要**：
+
+| 视角 | 后果 |
+|---|---|
+| `low angle view`（仰视） | ❌ 透视拉满，趾头前后叠压 → 鸭蹼。实测 9 张里 7 张崩 |
+| `eye-level` / `from above` | ✅ 同类构图 10 张只崩 2 张 |
+
+全身竖图里脚只占画面高度约 5%，几十个像素画不出五根趾。**正解：裁脚部方框单独局部重绘，768×768，幅度 0.4–0.5。** 别"出脚部特写再拼图"——拼缝处脚踝粗细对不上，比重绘更费劲。
+
+**姿态（力学缺失 = 姿态崩）**：
+
+| 姿态 | 写法 |
+|---|---|
+| 站立 | `weight on her left leg, right foot relaxed and slightly turned out`；放松脚 `toes naturally spread`；支撑脚 `firm contact shadow under the sole`（贴地阴影是"踩实了"的唯一证据） |
+| 踮脚 | `extended instep line`（只写 `tiptoe` 会把脚背画成直角） |
+| 坐姿盘腿 | `feet pointing outward`（朝向不写它就自己编） |
+| 湿沙 / 海边 | `bare feet half-sunk in wet sand` + `small splashes at the heel` |
+
+> 实测：`weight on her left leg...` 让"站得自然"的比例从三成提到七成。
+
+**参数**：SDXL 写实 CFG 7–8、步数 35–40、832×1216 竖图。同词只改脚部描述的 30 张对比：五趾正确 12→26、脚背有弧度 9→22、踝位正常 17→27、整体可用 8→23。
+
+**足部反向**：`bad feet, extra toes, fewer digits, deformed feet, fused toes, missing toes`
 
 ---
 
@@ -183,7 +263,7 @@
 
 ---
 
-## 九、部位崩坏速查（12 条）
+## 九、部位崩坏速查（14 条）
 
 | 现象 | 根因 | 改法 |
 |---|---|---|
@@ -196,9 +276,11 @@
 | 额头忽高忽低 | 缺发际线 | 写发际线形状 + 发旋 |
 | 身体像纸板 | 缺躯干体块 | 写胸廓/腰线/骨盆宽 |
 | 手臂穿模 | 缺姿态 | 写手臂停在哪 |
-| 手指数不对 | 缺结构五项 | 上 6.1 修正句 / 藏手 |
+| 手指数不对 | 缺结构五项 | 上 6.1 修正句 / 藏手 / 6.6 修手四步 |
 | 皮肤塑料感 | 缺材质语义 | 3D 写 SSS；2D 写平涂 |
 | 多图身材不一 | 比例只写了一次 | 比例段逐字复制 |
+| **脚趾 4 根 / 6 根 / 像鸭蹼** | 缺五趾词，或用了仰视 | 补 `five toes on each foot`，改 `eye-level` / 裁框重绘 |
+| **发型每张长度都不一样** | 只写"长发"没写档位 | 写死 `waist-length` 等具体档位（详见 `hair.md`） |
 
 ---
 
