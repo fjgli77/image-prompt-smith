@@ -20,7 +20,7 @@ agent_created: true
 
 ### 最小加载集（先看这张，别通读 50 份）
 
-> 55 份参考、约 38 万字符，**读之前要知道读哪几份**。按任务取一行，只读那几份。
+> 57 份参考、约 40 万字符，**读之前要知道读哪几份**。按任务取一行，只读那几份。
 
 | 任务 | 必读（按顺序） | 别读 |
 |---|---|---|
@@ -55,6 +55,8 @@ agent_created: true
 | 玄幻 KV / 战斗场面 | `fantasy-elements.md` §十 epic 档 → `scene-space.md` 三层 | `body-parts.md` |
 | 服装写不准 / 甲胄 / 轻装 | `costume-structure.md` | `outfit-design.md`（那是搭配图） |
 | 场景空洞 / 背景贴纸 | `scene-space.md` | `09-recipes.md` |
+| **人物和场景不搭 / 场景不玄幻 / 光和景打架** | `scene-match.md` §一 六诊 → §六 母题表 → §三 光 | `scene-space.md`（那是搭景，这是选景） |
+| **要玄幻/仙侠的完整词库（地貌·建筑·生灵·灵气·材质·纹样·色名）** | `fantasy-lexicon.md` §零 八槽 → 对应槽 | — |
 | 认不准是哪种风格（画法/哪一家） | `style-atlas.md` §一 选型表 → 对应格 | `render-styles.md` |
 | 认不准是哪个世界（题材/世界观） | `genre-atlas.md` §一 24 类总表 | `character-styles.md` |
 | 冷门/混血题材，库里没有 | `genre-atlas.md` §零 五问拆解法 | — |
@@ -564,6 +566,8 @@ python scripts/image_prep.py --in t.png --grid 3x1 --outdir cut  # 切格（三�
 | 低模 / low poly / 风格化面片 | `references/character/low-poly.md`（面数预算法） |
 | 玄幻 / 仙侠 / 战斗（法相·光环·法阵·灵兽） | `references/character/fantasy-elements.md`（六类零件 + 方位槽位） |
 | 场景空洞 / 背景像贴纸 / 空间无纵深 | `references/character/scene-space.md`（三层 + 接触 + 反光 + 遮挡） |
+| **人物和场景不搭 / 场景不玄幻 / 不知道放哪个地方** | `references/character/scene-match.md`（六诊 + 母题二十组 + 八套场景包 + 形制锚点） |
+| **要查玄幻词：地貌 / 古建构件 / 瑞兽 / 灵气 / 织物 / 纹样 / 色名** | `references/character/fantasy-lexicon.md`（八槽全表，带 hex 与用法） |
 | 服装怎么穿 / 甲胄 / 轻装 / 服装漂移 | `references/character/costume-structure.md`（分层四件 + 覆盖分区 + 服装锚点） |
 | 风格认不准 / 是哪一家的味道 | `references/character/style-atlas.md`（A–M 十四格流派图鉴） |
 | 题材认不准 / 是什么世界（都市/赛博/民国/西幻/机甲…） | `references/character/genre-atlas.md`（24 类题材 + 五问拆解法） |
@@ -757,6 +761,8 @@ V8 下出现 `--cref/--cw/--oref/--ow/--q/--turbo/--stop/::` 直接 P0；V7 下 
 | `low-poly.md` | 低模面数预算法（面数分区 / 面片朝向 / 三色规则 / 八个崩坏点） |
 | `fantasy-elements.md` | 玄幻六类零件 + 中文专名→结构槽位 + 方位槽位 + restrained/epic 两档 |
 | `scene-space.md` | 场景三层 + 地面接触 + 环境反光 + 遮挡约束 + 六套题材场景包 |
+| `scene-match.md` | **场景匹配**：六诊（贴纸/光裂/焦段/尺度/世界/母题）+ 场景档案七栏 + 光三段 + 焦段景深表 + 仙韵四件套 + 身份→母题 20 组 + 八套场景包 + 汉唐宋明形制锚点 |
+| `fantasy-lexicon.md` | **玄幻词库（八槽）**：地貌六族 70+ / 天象 / 古建构件 60（屋顶木构彩画台基）/ 瑞兽灵禽 41 / 灵气六类（粒子六参数）/ 织物与幻想材质 30 / 纹样 85 / 传统色 8 族 69 个带 hex / 配饰六部位 / 三套配方 |
 | `costume-structure.md` | 分层四件法 + 甲胄三层递进 + 幻想材质 + 女性轻装覆盖分区 + 服装锚点段 |
 | `style-atlas.md` | A–M 十四格流派图鉴（画法/哪一家：3D 国漫/皮克斯/梦工厂/NPR/中国剧场/日式/定格/校园/韩系/赛博/西幻/国风） |
 | `genre-atlas.md` | **24 类题材图鉴**（世界观：仙侠/宫廷/武侠/民国/和风/都市/校园/潮流/职场/运动/赛博/硬科幻/机甲/废土/蒸朋/西幻/哥特/童话/神话/克苏鲁/Y2K/80s/洛丽塔）+ 五问拆解法 + 混搭规则 |
@@ -803,6 +809,7 @@ V8 下出现 `--cref/--cw/--oref/--ow/--q/--turbo/--stop/::` 直接 P0；V7 下 
 | **"这辆车 / 这件衣服 / 这把枪 出四视图"** | `object-views.md` |
 | **"这组图是什么风格 / 给我个可复用模板"** | `image-to-prompt.md` §十一 母版 |
 | **"要画武器 / 飞剑 / 法宝 / 兵器"** | `weapons.md` |
+| **"人物和场景不搭 / 场景没有仙气 / 不知道放哪"** | `scene-match.md` |
 | **"提示词太长了 / 帮我压缩"** | `14-compress.md` |
 | **"游戏项目要一整套概念（角色+场景+道具+图标+关卡）"** | `13-game-concept.md` |
 | "角色没性格 / 帮我设计" | `aesthetics.md` |
