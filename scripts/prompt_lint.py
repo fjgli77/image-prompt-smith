@@ -766,6 +766,13 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
                 "P2", "面部", "既没写脸型也没写骨相",
                 "不写就会回落到模型的平均脸（鹅蛋脸 + 高吸引力）；补『颧骨/下颌角/下巴/折叠度』任两点，见 face-shapes.md §一"))
 
+        if re.search(r"鹅蛋脸|oval face", text, re.I) and not re.search(
+                r"颧|下颌角|下颌线|折叠度|颅顶|中庭|cheekbone|jawline|gonial", text, re.I):
+            is_cg3d = bool(CG_TRIGGER_RE.search(text)) or bool(re.search(r"仙侠|玄幻|国漫|3D|CG|写实", text))
+            res.issues.append(Issue(
+                "P1" if is_cg3d else "P2", "面部", "只写了鹅蛋脸，没有任何骨相",
+                "鹅蛋脸正是模型的平均脸——3D/仙侠里这么写等于交白卷；补『颧弓 / 下颌角 / 折叠度 / 下巴』任两点，或按 style-casting.md §二 换基型"))
+
         def _affirmed(term: str) -> bool:
             for m in re.finditer(re.escape(term), text, re.I):
                 pre = text[max(0, m.start() - 4):m.start()]
