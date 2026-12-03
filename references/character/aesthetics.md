@@ -277,7 +277,7 @@ clean silhouette with visible negative space, no tangent contours
 |---|---|
 | 形状、剪影、体块、动态线、夸张 | **本文件** |
 | 逐部位词法（脸/手/腿/皮肤） | `body-parts.md` |
-| 3D 动漫五条路线 | `anime-3d.md` |
+| 3D 动漫六条路线 | `anime-3d.md` |
 | 显式光照与材质反应 | `vfx.md` + `render-styles.md` |
 | 给建模的工程条件 | `modeling-handoff.md` |
 | 性格与表情 | `expression-specs.md` |

@@ -6,7 +6,7 @@
 
 ---
 
-## 一、五条路线（先认路，再写词）
+## 一、六条路线（先认路，再写词）
 
 | 路线 | 一眼可辨 | 影子怎么画 | 头身比 | 典型用途 |
 |---|---|---|---|---|
@@ -25,7 +25,7 @@
 - 手绘 3D → `broad graphic shadow masses, painterly value transitions, irregular painted edges`
 - UE 影视级玄幻 → `Lumen global illumination, subsurface scattering skin, filmic tone mapping, sculpted anime features`
 
-**只写"3D 动漫"= 让模型在五条路线里随机抽。** 必须点名路线。
+**只写"3D 动漫"= 让模型在六条路线里随机抽。** 必须点名路线。
 
 ---
 
@@ -84,7 +84,7 @@ path-traced render, ambient occlusion in creases, rim light, cinematic depth of 
 | 眼 | 眼型/虹膜/瞳孔/高光/下眼睑五层 | `large expressive eyes with sculpted eyelids`、`iris with radial gradient`、`two specular highlights`、`upper lash as solid geometry` |
 | 鼻 | 一个点 / 一条线 / 斜向阴影 | `small rounded nose with soft tip highlight`、`no visible nostril detail`（动漫化简） |
 | 嘴 | 下唇阴影给厚度 | `soft lips with subtle volume`、`corner shadow` |
-| 皮肤 | 平涂 + 腮红 | `subsurface scattering skin`、`soft specular on nose and cheek`、`subtle blush gradient` |
+| 皮肤 | 平涂 + 腮红（仅三渲二/2D；国漫写实向改 `极淡血色`） | `subsurface scattering skin`、`soft specular on nose and cheek`、`subtle blush gradient` |
 | 头发 | 发束分组 + 游离发 | `strand-based hair`、`hair clumps with rim light`、`soft shadow from bangs on forehead` |
 | 描边 | 粗黑线（赛璐璐） | `thin dark outline on silhouette only`（三渲二）/ `no outline`（皮克斯） |
 
@@ -164,7 +164,7 @@ realistic eyes with catchlight, global illumination, cinematic rim light,
 ### ⑥ UE 影视级玄幻 CG（国产玄幻剧 / 游戏 CG 预告）
 
 > **这一条是「全 3D 写实」与「国漫半写实」的交叉产物**：渲染语义走①（PBR / GI / SSS），
-> 五官逻辑走③（雕刻眼睑、虹膜径向渐变、简化鼻翼）。五条路线里没有一条对得上，所以单列。
+> 五官逻辑走③（雕刻眼睑、虹膜径向渐变、简化鼻翼）。前五条路线没有一条对得上，所以单列为第六条。
 
 ```
 cinematic UE5 CG render of a Chinese fantasy character, film-grade production still,

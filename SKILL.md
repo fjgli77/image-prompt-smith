@@ -20,7 +20,7 @@ agent_created: true
 
 ### 最小加载集（先看这张，别通读 50 份）
 
-> 57 份参考、约 40 万字符，**读之前要知道读哪几份**。按任务取一行，只读那几份。
+> 60 份参考、约 43 万字符，**读之前要知道读哪几份**。按任务取一行，只读那几份。
 
 | 任务 | 必读（按顺序） | 别读 |
 |---|---|---|
@@ -33,12 +33,15 @@ agent_created: true
 | **提示词太长 / 要压缩** | `14-compress.md` §二 平台矩阵 → §三 六刀 → §四 红线 | 其余全不读 |
 | **批量出图 / 系列生产 / 交给程序跑** | `15-structured.md` §二 三档 → §五 一致性红利 → §七 反模式 | `11-style-block.md` |
 | **让图动起来 / 图生视频 / 首尾帧** | `16-to-video.md` §一 五要素 → §三 骨架 → §四 崩坏 | `view-specs.md` |
-| **脸不像同一个人 / AI 脸** | `face-spec.md` 十一格 → §二 脸型 → §5.1 不对称记忆点 | `body-parts.md` |
+| **脸不像同一个人 / AI 脸** | `face-shapes.md` §三 反推 → §一 六点三比例 → `face-spec.md` 十一格 | `body-parts.md` |
+| **全员鹅蛋脸 / 脸型不按描述走 / 腮红泛滥** | `face-shapes.md` §零 病因 → §二 十二基型五轴 → §三 反推表 → §六 腮红四档 | `face-spec.md`（那是公式，不是选型） |
 | **异瞳 / 双色瞳 / 瞳纹 / 竖瞳 / 发光瞳 / 入魔单眼** | `eyes.md` §三 异瞳四步 → §四 瞳纹几何 → §六 入魔 | `face-spec.md`（那是眼型，不是瞳） |
+| **美瞳感 / 眼睛要大 / 水光眼 / 混血眼 / 狗狗眼** | `eye-lens.md` §一 六参数 → §二 直径四档 → §三 锁边 | `eyes.md`（那是瞳色，不是镜片） |
 | **发型漂移 / 发型图 / 古风发髻 / 刘海** | `hair.md` §一 四维 → §二 刘海 → §五 古风髻 | `outfit-design.md` |
 | **手崩 / 六指 / 脚趾 / 赤足** | `body-parts.md` §6.6 修手四步 → §7.1 足趾专章 | `footwear.md`（那是穿鞋） |
 | **鞋子 / 靴子 / 赤足** | `footwear.md` 四层 → §二 靴筒档 → §三 闭合 | `outfit-design.md` |
-| 三视图 / 设定稿 | `image-types.md` §三视图分族 → `view-specs.md` §〇·〇 口径表 | `modeling-handoff.md`（除非要进 DCC） |
+| 三视图 / 设定稿 | `image-types.md` §三视图分族 → `view-specs.md` §〇·〇 口径表 → `sheet-layout.md` §四 版式 | `modeling-handoff.md`（除非要进 DCC） |
+| **版面不好看 / 排得齐但不出彩 / 缩略图看不清** | `sheet-layout.md` §一 五诊 → §二 动线 → §三 比例 → §八 缩略图 | `image-types.md`（那是画什么，不是怎么摆） |
 | **挂一张真人照片 → 定妆四视图** | `live-action-sheet.md`（全文，含可粘硬模板） | `view-specs.md`（那是设计新角色，不是锁身份） |
 | **物体四视图（车/衣/枪/手办/家具）** | `object-views.md` §〇 分型 → §三 视角表 | `body-parts.md` |
 | 给建模 / 进 Blender | `modeling-handoff.md` → `view-specs.md` | `vfx.md` |
@@ -58,6 +61,7 @@ agent_created: true
 | **人物和场景不搭 / 场景不玄幻 / 光和景打架** | `scene-match.md` §一 六诊 → §六 母题表 → §三 光 | `scene-space.md`（那是搭景，这是选景） |
 | **要玄幻/仙侠的完整词库（地貌·建筑·生灵·灵气·材质·纹样·色名）** | `fantasy-lexicon.md` §零 八槽 → 对应槽 | — |
 | 认不准是哪种风格（画法/哪一家） | `style-atlas.md` §一 选型表 → 对应格 | `render-styles.md` |
+| **问"有哪些风格" / 要一份风格总览** | `05-styles.md` §零 四层（题材→流派→路线→子族，9 族 45 子族） | `11-style-block.md`（那是系列稿色块） |
 | 认不准是哪个世界（题材/世界观） | `genre-atlas.md` §一 24 类总表 | `character-styles.md` |
 | 冷门/混血题材，库里没有 | `genre-atlas.md` §零 五问拆解法 | — |
 | 校园 / 青春 / 制服 | `style-atlas.md` §十 → `scene-space.md` §6.4 | — |
@@ -554,11 +558,12 @@ python scripts/image_prep.py --in t.png --grid 3x1 --outdir cut  # 切格（三�
 | 角色没性格 / 帮我设计 | `references/character/aesthetics.md`（形状/剪影/体块/动态线/夸张） |
 | 从头到脚写全（脸/手/腿/皮肤） | `references/character/body-parts.md` |
 | **异瞳 / 瞳色 / 瞳纹 / 竖瞳 / 发光瞳 / 瞳术** | `references/character/eyes.md`（异瞳四步 + 瞳纹几何 + 入魔单边） |
+| **美瞳 / 放大感 / 锁边 / 花色 / 定轴高光 / 深瞳浅瞳** | `references/character/eye-lens.md`（四档直径 + 三档锁边 + 五族花色 + 纹理六型） |
 | **发型 / 刘海 / 发丝 / 古风发髻 / 发型图** | `references/character/hair.md`（四维 + 古风髻 + 现代 18 款） |
 | **手崩 / 六指 / 脚趾 / 赤足** | `references/character/body-parts.md` §6.6 修手四步 + §7.1 足趾专章 |
 | **3D 国漫 / 玄幻 / 修仙 的部位写法** | `references/character/fantasy-parts.md`（三档介质 + 玄幻异瞳四型 + 法相手 + 仙履 + 玉肌灵纹） |
 | **出成欧美 3D 脸 / 塑料皮肤 / 玻璃珠眼** | `references/character/fantasy-parts.md` §六 国漫脸三句 → §八 崩坏表 |
-| **脸总是同一张 / 要脸型骨相** | `references/character/face-spec.md`（十一格 + 5 脸型 + 5 眼型 + 距离 + 特征） |
+| **脸总是同一张 / 要脸型骨相 / 全员鹅蛋脸 / 腮红给错档** | `references/character/face-shapes.md`（六点三比例 + 十二基型 × 五轴 + 反推 14 组 + 特殊族 + 腮红四档） |
 | **鞋子 / 靴子 / 赤足** | `references/character/footwear.md`（鞋面/鞋底/楦型/工艺四层） |
 | 特效 / 粒子 / 光效 | `references/character/vfx.md`（事件化 + 五族 + 六参数） |
 | **武器 / 兵器 / 法宝 / 飞剑 / 剑匣** | `references/character/weapons.md`（四段词法 + 品阶定光 + 飞剑六态 + 剑气六形） |
@@ -573,6 +578,7 @@ python scripts/image_prep.py --in t.png --grid 3x1 --outdir cut  # 切格（三�
 | 题材认不准 / 是什么世界（都市/赛博/民国/西幻/机甲…） | `references/character/genre-atlas.md`（24 类题材 + 五问拆解法） |
 | 直接生成 3D 模型 / 要能绑骨 | `references/character/text-to-3d.md`（六层简报 + 绑骨五条件） |
 | 多视图 / 转面规格 | `references/character/view-specs.md` + `image-types.md` §9 |
+| **设定板版面不好看 / 缩略图糊 / 文字乱码** | `references/character/sheet-layout.md`（八套版式 + 动线 + 留白 + 平台侧） |
 | **挂真人照片 / 定妆照 / 影视前期设定卡** | `references/character/live-action-sheet.md`（锁身份 + 四格 + 硬模板） |
 | **车 / 衣服 / 枪 / 手办 / 家具 的四视图** | `references/character/object-views.md`（五支分型 + 品类视角表） |
 | **游戏项目成套概念（角色+场景+道具+图标+关卡）** | `references/13-game-concept.md`（五产出 + 五画风 + IP 转译） |
@@ -626,7 +632,7 @@ python scripts/image_prep.py --in t.png --grid 3x1 --outdir cut  # 切格（三�
 10. 夸张只放一处（头/手/肩/眼四选一），其余收敛。
 11. 负空间必写：`手臂与躯干之间留出可见空隙，无相切轮廓`。
 12. 手要么写全五项（五指/长短序/三关节/拇指 30–45°/指甲），要么藏手。
-13. 3D 动漫要指名五条路线之一；写"毛孔/绒毛"必变真人。
+13. 3D 动漫要指名六条路线之一；写"毛孔/绒毛"必变真人。
 14. 特效一层主 + 至多一层辅；写事件不写状态；粒子词只出现一次。
 15. 部位按景别裁剪：写了的部位模型一定画。
 16. 给建模出图：正交三件套 + A-Pose 四项 + 地标线；并说明"AI 图不可直接绑定"。
@@ -722,7 +728,7 @@ V8 下出现 `--cref/--cw/--oref/--ow/--q/--turbo/--stop/::` 直接 P0；V7 下 
 | `02-syntax.md` | 十一格逐格词表（最核心） |
 | `03-dialects.md` | 10 家平台方言（MJ/SD/Flux/Nano Banana/**GPT Image 七段编辑式**/Seedream/**可灵**/万相/Ideogram） |
 | `04-visual-language.md` | 景别/机位/焦段/光位/光比/色温/胶片/渲染器 |
-| `05-styles.md` | 风格族谱 + 八对互斥 |
+| `05-styles.md` | 风格族谱：§零 四层对接（题材 24 / 流派 13 / 路线 6+7 / 子族 9 族 45）+ 45 个可抄词块 + 八对底层互斥 |
 | `06-text-in-image.md` | 画面文字三档 + 安全区 |
 | `07-negative.md` | 反向库 + 正面穷举 + 联想触发词 |
 | `08-diagnose.md` | 48 条症状码 + 排查树 + 三改法 |
@@ -752,12 +758,14 @@ V8 下出现 `--cref/--cw/--oref/--ow/--q/--turbo/--stop/::` 直接 P0；V7 下 
 | `aesthetics.md` | 角色美学六轴（形状/剪影/体块/动态线/比例/夸张） |
 | `body-parts.md` | 部位词法（含手部专章 + 修手四步 + 赤足脚趾专章 + 建模友好六约束） |
 | `face-spec.md` | **面部十一格**（骨相/眼型/五官距离/肤质特征）+ 不对称记忆点 + 3D 国漫脸口径 + 8 崩坏点 |
+| `face-shapes.md` | **脸型与骨相**：为什么全员同一张脸 + 六点三比例 + **十二基型 × 五轴**（长幼/骨相/软组织/颌面/性别向）+ 判型三步骤 + **描述→脸型反推 14 组** + 侧颜四句 + 特殊族八类（精灵/兽人/鲛人/鬼修/机甲/西幻/中性/老年）+ 年龄与软组织 + 3D 四参数 + **腮红四档** + 七张示范脸 |
 | `eyes.md` | **瞳法**：瞳色三件套 + 异瞳四步（左右归属）+ 瞳纹几何四型 + 竖瞳/龙瞳 + 入魔单边 + 10 崩坏点 |
+| `eye-lens.md` | **美瞳词法（完整）**：六参数 + 直径四档 + **眼裂尺寸查表** + 锁边四档 + **五族 × 招牌款（小黑环/小棕环/狗狗眼/银河款/图案款）** + **融瞳三级** + **色系 × 肤色** + 纹理十型 + 定轴高光 + 显色 + **25 类风格层数表** + 年龄与非人 6 档 + **眼型 × 花色 8 组** + 平台三写法 + 反向词五层 + 八套瞳段 + 十二崩坏 |
 | `hair.md` | **发型四维**（长度/质感/刘海/扎法）+ 发丝修饰 10 词 + 古风发髻（男女）+ 现代 18 款 + 8 崩坏点 |
 | `fantasy-parts.md` | **部位方言**：3D 国漫/三渲二/美型三档 + 玄幻异瞳（神性·仙气·魔性·妖异）+ 法相手/结印 + 赤足仙履 + 仙骨玉肌灵纹 + 国漫脸三句 + 12 崩坏 + 3 整段模板 |
 | `footwear.md` | **鞋靴四层**（鞋面/鞋底/楦型/工艺）+ 靴筒档 + 闭合方式 + 玄幻鞋履 |
 | `vfx.md` | 特效事件化 + 五族 + 实测崩坏表 |
-| `anime-3d.md` | 3D 动漫五条互斥路线 + 3D 五官词法 |
+| `anime-3d.md` | 3D 动漫六条互斥路线 + 3D 五官词法 |
 | `low-poly.md` | 低模面数预算法（面数分区 / 面片朝向 / 三色规则 / 八个崩坏点） |
 | `fantasy-elements.md` | 玄幻六类零件 + 中文专名→结构槽位 + 方位槽位 + restrained/epic 两档 |
 | `scene-space.md` | 场景三层 + 地面接触 + 环境反光 + 遮挡约束 + 六套题材场景包 |
@@ -774,6 +782,7 @@ V8 下出现 `--cref/--cw/--oref/--ow/--q/--turbo/--stop/::` 直接 P0；V7 下 
 | `text-only-consistency.md` | 纯文字一致性七手段 |
 | `consistency-workflow.md` | 跨平台一致性实战 |
 | `view-specs.md` | 三/四/五/六/八视图规格 |
+| `sheet-layout.md` | **视图排版**：五诊（无焦点/断动线/尺度不齐/层级单薄/塞满）+ 三种动线（Z/F/中心）+ 比例数字（42/58、55/45、41/59、黄金 1:1.618）+ **八套版式**（经典板/竖三宫/环境主图/四视+头像/2×2 身份板/表演总览/双服装/极简档案）+ 层级四档 + 留白三档 + 尺度三件 + 平台侧（64px/剪影/首图三秒）+ 文字防乱码 |
 | `expression-specs.md` | 三层微表情法 |
 | `outfit-design.md` | 服装拆解 / 穿搭 / 配色 |
 | `profile-poster.md` | 角色档案海报版式 |

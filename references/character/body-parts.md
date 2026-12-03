@@ -260,6 +260,7 @@ prominent ankle bone, defined heel, natural foot anatomy
 | 纹身 | `black ink tattoo on left forearm, line work` | `stylized tattoo pattern, clean edges` | `小臂一道纹样` |
 
 **铁律**：**3D 动漫写"毛孔/绒毛/皮肤纹理"必变真人**；2D 写"真实皮肤"必变半写实。
+**腮红分档（别默认给）**：写实 / 3D 国漫 → 0–1 档（`无腮红` 或 `极淡血色，边界不可见`）；三渲二 / 2D → 可到 2 档（`柔和晕染，不成团`）；Q 版才用 3 档（`两团圆形，边界清楚`）。档位与题材的对应见 `face-shapes.md` §六。
 
 ---
 

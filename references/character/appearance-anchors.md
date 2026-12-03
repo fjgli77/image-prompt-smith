@@ -42,13 +42,32 @@ eye-to-face ratio 1:5, slim build, shoulder width medium,
 
 | 中文 | 英文锚点 |
 |---|---|
-| 鹅蛋脸 | oval face |
+| 短圆脸 | short round face, rounded jawline |
 | 圆脸 | round face |
+| 鹅蛋脸 | oval face |
 | 瓜子脸 | heart-shaped face, pointed chin |
+| 心形脸 | heart-shaped face, wide forehead, tapered jaw |
+| V 字脸 | V-shaped face, sharp tapered chin |
+| 方圆脸 | soft square face, rounded jaw corner |
 | 方脸 | square face, strong jawline |
-| 长脸 | oblong face |
-| 菱形脸 | diamond face, high cheekbones |
+| 长鹅蛋（长脸） | long oval face, long midface |
+| 长方脸 | rectangular face, squared jaw, long midface |
+| 梨形脸（正三角） | pear-shaped face, wider jaw than cheekbones |
+| 六角脸（多边） | hexagonal face, angular contour |
+| 建模脸 | doll-like face, high facial depth, small head, tapered chin |
+| 幼态相 | neotenous face, short lower third, 1:1:0.8 thirds |
+| 成熟相 | mature face, longer midface, 1:1.2:1 thirds |
+| 中性向 | androgynous face, flat cheekbones, thin lips |
+| 精灵耳 | pointed elf ears, swept back |
+| 鲛人特征 | fin-like ears, faint scales along the jaw |
+| 菱形脸 | diamond face, high cheekbones, narrow forehead |
 | 婴儿肥 | chubby cheeks, baby fat |
+| 高折叠度 | high facial depth, clear cheek-to-jaw plane break |
+| 低折叠度 | flat facial plane, soft volume transition |
+| 下颌角圆钝 | soft gonial angle, ~128 degrees |
+| 下颌角锐 | defined gonial angle, sharp jaw corner |
+| 颧弓不外扩 | zygomatic arch not flared |
+| 下巴尖中带圆 | chin slightly pointed but rounded |
 
 ### 眼睛 eye shape
 

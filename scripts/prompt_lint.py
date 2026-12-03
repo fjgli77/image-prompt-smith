@@ -458,6 +458,23 @@ SSS_WORDS = ["次表面", "subsurface scattering", "sss"]
 CG_LIGHT_RE = re.compile(
     r"(studio lighting|softbox|key light|rim light|window light|主光|侧光|逆光|顶光|定向光|45°)", re.I)
 
+# 面部默认值体检（见 references/character/face-shapes.md §零 / §六）
+FACE_TYPES = [
+    "鹅蛋脸", "瓜子脸", "心形脸", "圆脸", "短圆", "方脸", "方圆脸", "方圆", "长脸", "菱形脸",
+    "窄长脸", "V字脸", "V 字脸", "锥子脸",
+    "oval face", "round face", "heart-shaped face", "square jaw", "long face",
+    "diamond-shaped face", "v-shaped face",
+]
+FACE_BONE = ["颧骨", "颧弓", "下颌角", "下颌线", "下颏", "下巴", "颅顶", "折叠度", "眉骨",
+             "中庭", "眼距", "cheekbone", "jawline", "gonial angle", "chin", "midface"]
+BLUSH_WORDS = ["腮红", "晒伤妆", "微醺妆", "红晕", "rosy cheeks", "heavy blush", "blush"]
+FACE_PURPOSES = {"portrait", "turnaround", "character_sheet", "asset", "profile_page", "cover"}
+
+# 美瞳体检（见 references/character/eye-lens.md §一）
+CONTACT_WORDS = ["美瞳", "彩色隐形", "circle lens", "contact lens", "color contacts", "colored contacts"]
+IRIS_STRUCT = ["虹膜", "iris", "limbal", "锁边", "纤维", "着色直径"]
+LIMBAL_WORDS = ["锁边", "limbal"]
+
 
 # ---------------------------------------------------------------- 数据结构
 
@@ -739,6 +756,50 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
         if len(mats) >= 5:
             res.issues.append(Issue("P2", "CG", f"材质 {len(mats)} 种：{'、'.join(mats[:5])}",
                                     "材质 3–4 种为上限，多了变噪声；每件写『本体 + 状态 + 缺陷』"))
+
+    # 4.7) 面部默认值体检（见 face-shapes.md §零 / §六）
+    if purpose in FACE_PURPOSES:
+        has_type = find_terms(text, FACE_TYPES)
+        has_bone = find_terms(text, FACE_BONE)
+        if not has_type and not has_bone:
+            res.issues.append(Issue(
+                "P2", "面部", "既没写脸型也没写骨相",
+                "不写就会回落到模型的平均脸（鹅蛋脸 + 高吸引力）；补『颧骨/下颌角/下巴/折叠度』任两点，见 face-shapes.md §一"))
+
+        def _affirmed(term: str) -> bool:
+            for m in re.finditer(re.escape(term), text, re.I):
+                pre = text[max(0, m.start() - 4):m.start()]
+                if re.search(r"(无|不|禁|勿|没有|no |not |without )$", pre, re.I):
+                    continue
+                return True
+            return False
+
+        blush_hit = [t for t in BLUSH_WORDS if _affirmed(t)]
+        is_3d = bool(CG_TRIGGER_RE.search(text)) or bool(re.search(r"(3D|写实|国漫|CG)", text))
+        if blush_hit and is_3d:
+            res.issues.append(Issue(
+                "P2", "面部", f"3D / 写实 + 腮红：{'、'.join(blush_hit[:3])}",
+                "3D 写实默认 0–1 档：改『极淡血色，边界不可见』或直接『无腮红，血色仅在唇』；两团腮红 = 影楼感（face-shapes.md §六）"))
+
+    # 4.8) 美瞳体检（见 face-shapes.md §六 / eye-lens.md §一）
+    if find_terms(text, CONTACT_WORDS):
+        has_struct = bool(re.search(r"虹膜|iris|锁边|limbal|纤维|着色直径", text, re.I))
+        has_limbal = bool(re.search(r"锁边|limbal", text, re.I))
+        if not has_struct:
+            res.issues.append(Issue(
+                "P2", "眼部", "写了美瞳，但没写虹膜结构",
+                "只写『美瞳』会出一块平涂塑料片；补 `iris fibers radiating from the pupil`（放射纤维）+ 主色与边色两层（eye-lens.md §五）"))
+        elif not has_limbal:
+            res.issues.append(Issue(
+                "P2", "眼部", "有虹膜但没写锁边",
+                "补 `thin dark limbal ring`（细深色锁边）；无锁边的虹膜会像贴上去的（eye-lens.md §三）"))
+
+    # 4.9) 2D / 低模写了虹膜纤维（见 eye-lens.md §八 8.1）
+    is_2d = bool(re.search(r"赛璐璐|cel shading|anime|二次元|Q\s*版|chibi|扁平|平涂|水墨|像素|低模|low[- ]?poly", text, re.I))
+    if is_2d and re.search(r"纤维|fibers?", text, re.I) and re.search(r"虹膜|iris|眼", text, re.I):
+        res.issues.append(Issue(
+            "P2", "眼部", "2D / 低模取向却写了虹膜纤维",
+            "2D 系只留『上眼睑深色弧线 + 一个高光』；纤维属 3D/写实层，写进 2D 必脏（eye-lens.md §八 8.1）"))
 
     # 5) 质量词堆砌
     q = find_terms(text, QUALITY_WORDS)

@@ -9,9 +9,35 @@
 > **专名注意**：表中出现的工作室/导演名（吉卜力、MAPPA 等）在**探索稿**可用，
 > **交付稿要转译成参数**（理由与对照表见 11 §五）。
 >
-> **3D 动漫人物另有一条轴**：主体是"一个 3D 动漫角色"时，"3D"不是一个词而是五条互斥路线
-> （全3D写实 / 三渲二 / 国漫半写实 / 皮克斯卡通 / 风格化手绘3D），脸/眼/发/手另有专用词法。
+> **3D 动漫人物另有一条轴**：主体是"一个 3D 动漫角色"时，"3D"不是一个词而是六条互斥路线
+> （全3D写实 / 三渲二 / 国漫半写实 / 皮克斯卡通 / 风格化手绘3D / UE影视级玄幻CG），脸/眼/发/手另有专用词法。
 > 见 `references/character/anime-3d.md`。
+
+---
+
+## 零、四层怎么用（先对层，再选词）
+
+> 「风格」在这个 skill 里不是一张清单，是四层。**层与层是乘法，不是并列**：题材定世界 → 流派定味道 → 路线定影子 → 子族定词块。
+
+| 层 | 文件 | 回答什么 | 数量 |
+|---|---|---|---|
+| ① 题材 | `character/genre-atlas.md` | 这是**哪个世界**（仙侠 / 赛博 / 民国…） | 24 类 |
+| ② 流派 | `character/style-atlas.md` | 这是**哪一家、哪条路线**（3D 国漫 / 皮克斯 / NPR…） | 13 格 A–M |
+| ③ 路线 | `character/anime-3d.md` + `18-cg.md` | **影子怎么画、用哪个引擎** | 3D 动漫 6 条 / CG 7 条 |
+| ④ 子族 | 本文件 | **具体词块**（水彩 / 瑞士排版 / Y2K…） | 9 族 45 子族 |
+
+**唯一合法链路**：
+```
+题材 → 流派 → 路线 → 子族词块
+（例：仙侠 → A 3D 国漫 → A2 3D 国风 → 丝绸/薄纱/玉石材质块）
+```
+
+**三条反例（都是"跳层"）**：
+- 只写"国风"不写流派 → 出影楼古装；
+- 只写"3D 动漫"不写路线 → 六条里随机抽；
+- 只写"赛博朋克"不分层 → 配色对了，光还是平的。
+
+**同名不同层不算冲突**：`赛博朋克`既在 ② 的 K 格（管光逻辑），也在 ④ 的亚文化族（管配色与元素）。判据：**先按高层定规则，再用低层补细节。**
 
 ---
 
@@ -156,6 +182,8 @@ casual smartphone photo, slightly off-kilter, unedited colors, practical indoor 
 | 蒸汽波 | `蒸汽波，粉紫渐变，网格地平线，罗马雕塑，VHS 噪点` / `vaporwave, pink-purple gradient, grid horizon, roman bust, VHS noise` | 音乐、潮流 | `realistic, muted, natural` |
 | 废土 | `废土，沙尘黄，锈蚀金属，拼接织物` / `post-apocalyptic wasteland, dust yellow, rusted metal, patched fabric` | 游戏、影视 | `clean, vibrant, suburban` |
 | 暗黑哥特 | `暗黑哥特，烛光，黑纱，尖拱，低饱和冷调` / `dark gothic, candlelight, black lace, pointed arches, desaturated cool` | 悬疑、时尚 | `bright, cheerful, pastel` |
+
+> **赛博朋克有两层**：本表的词块管**配色与元素**；**世界观与光逻辑**（双色主光、湿面、体积雾）在 `character/style-atlas.md` §十二 K 格。**先 K 格定光，再用本行补材质。**
 
 ---
 
