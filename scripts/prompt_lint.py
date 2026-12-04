@@ -280,7 +280,8 @@ VFX_INTERACT = ["照亮", "投在", "投下", "压弯", "分开", "弹开", "溅
                 "卷起", "爬上", "勾出", "切出", "casts", "illuminat", "parts around", "bounces",
                 "splash", "ripples", "outlines", "lights up", "kicked up",
                 "forming a band", "hugging", "climbing", "creeping", "pulled by", "catches",
-                "catching", "lighting the"]
+                "catching", "lighting the", "推向", "吹散", "吹向", "拂过", "掠过", "被风",
+                "pushed by", "blown"]
 MOTION_BLUR = ["motion blur", "动态模糊", "拖影", "残影", "afterimage", "light trails"]
 SUBJECT_SHARP = ["sharp focus", "主体清晰", "主体保持清晰", "subject in sharp focus", "subject stays sharp"]
 
@@ -866,6 +867,25 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
                 "P2", "姿态", "站姿没写重心/三根线",
                 "补「重心落在右腿，左腿微屈；肩线与胯线反向」；不写重心，人物就是双脚平均受力的立牌"
                 "（pose.md §二）"))
+
+    # 4.13·四) 特效规模锚（见 particles.md §十一 杠杆②）
+    if re.search(
+            r"(火焰|火柱|火墙|冰晶|冰刺|霜花|雷电|电弧|雷柱|风刃|风卷|水幕|水柱|土墙|藤蔓|"
+            r"毒雾|瘴气|黑影|暗影|光柱|圣光|法阵|符阵|冲击波|气浪|粒子|光尘|剑光|刀光|能量涡)", text
+    ) and not re.search(
+            r"(直径|米|占画面|画面[^，。]{0,4}%|满幅|高约|长约|宽约|占.{0,3}[0-9]{1,2}%)", text):
+        res.issues.append(Issue(
+            "P2", "特效", "特效没有规模锚（易出脚边小圈）",
+            "给一个可量化的尺度：`直径约三米` / `光柱高约十米` / `特效占画面 30%`；"
+            "只写『巨大』在模型眼里和『小火苗』没区别（particles.md §十一）"))
+
+    # 4.13·五) 法阵与符文（见 particles.md §十一）
+    if re.search(r"(法阵|符阵|阵纹|魔法阵|魔法阵|rune circle|magic circle)", text, re.I):
+        if not re.search(r"(抽象|不可读|非文字|几何|abstract|non-readable|geometric|sigil)", text, re.I):
+            res.issues.append(Issue(
+                "P2", "特效", "法阵没定性为抽象图形（易出乱码）",
+                "补「纹样抽象不可读，非文字」或「三重同心圆 + 放射状直线」；不写就会被画成一堆乱码字"
+                "（particles.md §十一）"))
 
     # 4.14) 表情（见 expression-specs.md §一）
     emo = [w for w in EMOTION_WORDS if w in text]
@@ -1496,6 +1516,11 @@ FIX_TESTS = [
 ]
 
 SELF_TESTS = [
+    {"name": "规则：特效缺规模锚应报",
+     "text": ("3D国漫，女修周身巨大火焰，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊无色差，无腮红，"
+              "主光左前45度5600K光比1:7，齐眼高度，中景，85mm f2.8，2:3，无文字"),
+     "platform": "seedream", "purpose": "portrait", "expect_code": "特效"},
+
     {
         "name": "好词：产品摄影（应高分）",
         "text": ("商业产品摄影，一只磨砂琥珀玻璃精华瓶，立在浅米色洞石台面上，瓶身凝结细密水珠，"
