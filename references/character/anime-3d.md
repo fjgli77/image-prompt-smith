@@ -84,7 +84,7 @@ path-traced render, ambient occlusion in creases, rim light, cinematic depth of 
 | 眼 | 眼型/虹膜/瞳孔/高光/下眼睑五层 | `large expressive eyes with sculpted eyelids`、`iris with radial gradient`、`two specular highlights`、`upper lash as solid geometry` |
 | 鼻 | 一个点 / 一条线 / 斜向阴影 | `small rounded nose with soft tip highlight`、`no visible nostril detail`（动漫化简） |
 | 嘴 | 下唇阴影给厚度 | `soft lips with subtle volume`、`corner shadow` |
-| 皮肤 | 平涂 + 腮红（仅三渲二/2D；国漫写实向改 `极淡血色`） | `subsurface scattering skin`、`soft specular on nose and cheek`、`subtle blush gradient` |
+| 皮肤 | 平涂；腮红**只有 Q 版/幼态才加**，三渲二可加一层极淡晕染 | `subsurface scattering skin`、`soft specular on nose tip`、`matte even skin, no cheek flush`（**别写 `blush gradient`**） |
 | 头发 | 发束分组 + 游离发 | `strand-based hair`、`hair clumps with rim light`、`soft shadow from bangs on forehead` |
 | 描边 | 粗黑线（赛璐璐） | `thin dark outline on silhouette only`（三渲二）/ `no outline`（皮克斯） |
 

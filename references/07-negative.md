@@ -146,7 +146,7 @@ dramatic shadows, high contrast
 | 场景 | 反向配方 |
 |---|---|
 | 电商主图 | 组 1 + 组 2 + 组 4 + `person, hands, props, colored background` |
-| 人像写真 | 组 1（重点 hands/face）+ `over-retouched, waxy, plastic, anime` |
+| 人像写真 | 组 1（重点 hands/face）+ `over-retouched, waxy, plastic, anime` + **`no blush, no rosy cheeks`**（3D/仙侠默认带，见 `face-shapes.md` §六） |
 | 产品暗调 | 组 1 + 组 2 + `flat lighting, gray background, cluttered` |
 | 食物 | 组 1 + `plastic food, fake, unappetizing, gray, cold tones` |
 | 建筑空间 | 组 1 + `distorted perspective, tilted horizon, fisheye, people` |

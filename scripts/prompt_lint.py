@@ -467,7 +467,7 @@ FACE_TYPES = [
 ]
 FACE_BONE = ["颧骨", "颧弓", "下颌角", "下颌线", "下颏", "下巴", "颅顶", "折叠度", "眉骨",
              "中庭", "眼距", "cheekbone", "jawline", "gonial angle", "chin", "midface"]
-BLUSH_WORDS = ["腮红", "晒伤妆", "微醺妆", "红晕", "rosy cheeks", "heavy blush", "blush"]
+BLUSH_WORDS = ["腮红", "晒伤妆", "微醺妆", "红晕", "红扑扑", "气色好", "rosy cheeks", "heavy blush", "blush", "cheek flush"]
 FACE_PURPOSES = {"portrait", "turnaround", "character_sheet", "asset", "profile_page", "cover"}
 
 # 美瞳体检（见 references/character/eye-lens.md §一）
@@ -782,11 +782,23 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
             return False
 
         blush_hit = [t for t in BLUSH_WORDS if _affirmed(t)]
-        is_3d = bool(CG_TRIGGER_RE.search(text)) or bool(re.search(r"(3D|写实|国漫|CG)", text))
-        if blush_hit and is_3d:
+        if re.search(r"两颊[^，。；]{0,6}血色|颊[^，。；]{0,4}红润", text):
+            blush_hit.append("两颊血色")
+        is_3d = bool(CG_TRIGGER_RE.search(text)) or bool(re.search(r"(3D|写实|国漫|CG|仙侠|玄幻|修仙)", text))
+        has_makeup_claim = bool(re.search(r"唐妆|酒晕|桃花妆|飞霞|新娘妆|晒伤妆|微醺妆|甜系|幼态|Q\s*版|chibi", text))
+        if blush_hit and is_3d and not has_makeup_claim:
             res.issues.append(Issue(
-                "P2", "面部", f"3D / 写实 + 腮红：{'、'.join(blush_hit[:3])}",
-                "3D 写实默认 0–1 档：改『极淡血色，边界不可见』或直接『无腮红，血色仅在唇』；两团腮红 = 影楼感（face-shapes.md §六）"))
+                "P1", "面部", f"3D / 写实 / 仙侠 + 腮红：{'、'.join(blush_hit[:3])}",
+                "3D 写实默认 **0 档（无腮红）**：删掉腮红，改『两颊均匀无色差，血色只在唇』，"
+                "反向加 `no blush, no rosy cheeks`；只有甜系/幼态/唐妆新娘才上 2–3 档（face-shapes.md §六）"))
+
+        if is_3d and not has_makeup_claim:
+            has_off = bool(re.search(r"无腮红|不加腮红|no blush|no cheek flush|no rosy", text, re.I))
+            if not has_off:
+                res.issues.append(Issue(
+                    "P2", "面部", "3D / 写实未关腮红开关",
+                    "不写 `no blush` 模型仍会给两颊加红：反向补 `no blush, no rosy cheeks`，"
+                    "或正向写『两颊均匀无色差，血色只在唇』（face-shapes.md §六）"))
 
     # 4.8) 美瞳体检（见 face-shapes.md §六 / eye-lens.md §一）
     if find_terms(text, CONTACT_WORDS):
@@ -1136,6 +1148,207 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
     return res
 
 
+# ---------------------------------------------------------------- 自动规避版
+
+AUTO_RATIO = {
+    "portrait": "2:3", "avatar": "1:1", "poster": "3:4", "cover": "9:16",
+    "banner": "16:9", "wallpaper": "16:9", "ecommerce": "1:1", "infographic": "4:5",
+    "character_sheet": "16:9", "turnaround": "16:9", "profile_page": "16:9",
+    "asset": "1:1", "model3d": "1:1", "general": "3:4", "article": "3:4",
+    "edit": "3:4", "profile_page": "16:9",
+}
+
+QUALITY_FILLERS = ["8k", "4k", "16k", "ultra detailed", "ultra-detailed", "masterpiece",
+                   "best quality", "high quality", "hdr", "超高清", "极致细节", "杰作",
+                   "大师作品", "最高画质", "超精细", "电影级画质"]
+
+HARD_FILLERS = ["高级感", "大气", "唯美", "艺术感强烈", "氛围感拉满", "极致", "完美",
+                "史诗感", "大片感", "惊艳", "绝美"]
+
+SOFT_FILLERS = ["很好看", "漂亮", "帅气", "仙女", "女神", "惊艳全场", "美到窒息"]
+
+DEFAULT_LIGHT = "主光自左前 45°，5600K，光比 1:3"
+DEFAULT_LIGHT_EN = "key light from front-left 45 degrees, 5600K, 1:3 lighting ratio"
+DEFAULT_CAMERA_EN = "eye level, medium shot, 85mm f/2.8"
+DEFAULT_NEG_EN = "no text, no watermark, no extra people, no duplicated limbs, no deformation"
+DEFAULT_NEG_SD = "Negative prompt: text, watermark, extra people, deformed, extra fingers, blurry"
+DEFAULT_CAMERA = "齐眼高度，中景，85mm f/2.8"
+DEFAULT_NEG = "画面中不出现任何文字、水印、多余人物、重复肢体，不变形"
+PLACEHOLDER_FACE = "颧弓不外扩，下颌线干净，面部折叠度中等"
+
+
+def _looks_en(t: str) -> bool:
+    en = len(re.findall(r"[A-Za-z]", t))
+    zh = len(re.findall(r"[\u4e00-\u9fff]", t))
+    return en > 2 * zh
+
+
+def _tidy(t: str) -> str:
+    t = re.sub(r"[，,]{2,}", "，", t)
+    t = re.sub(r"[；;]{2,}", "；", t)
+    t = re.sub(r"[。\.]{2,}", "。", t)
+    t = re.sub(r"[，,、；;]\s*。", "。", t)
+    t = re.sub(r"。\s*[，,、；;]", "。", t)
+    t = t.replace("，。", "。").replace("；。", "。")
+    t = re.sub(r"(一个|一位|一名|一只|一幅|一张)的", r"\1", t)
+    t = re.sub(r"^[，,、；;\s]+", "", t)
+    t = re.sub(r"[，,、；;\s]+$", "", t)
+    if t and t[-1] not in "。.!！?？":
+        t += "。"
+    return t.strip()
+
+
+def autofix(text: str, platform: str, purpose: str, res: "Result",
+            length: str = "standard", energy: str = "restrained",
+            mj_version: str = "8.2") -> dict:
+    """按机检结论生成规避版：能删改的直接改，需创作判断的单独列出。
+
+    只做两类事：
+      硬修复 —— 删除冲突词 / 违规参数 / 堆砌词，不新增内容
+      补齐   —— 补结构性必备项（画幅 / 光 / 镜头 / 反向），用通用默认值
+    其余（长度超限、动作过多、文字冲突、需换人设）一律进"待你确认"。
+    """
+    t = text
+    changes: list[tuple[str, str]] = []
+    unresolved: list[str] = []
+    msgs = [i.msg for i in res.issues]
+
+    def remove(pattern: str, desc: str) -> None:
+        nonlocal t
+        new = re.sub(pattern, "", t, flags=re.I)
+        if new != t:
+            t = new
+            changes.append(("删除", desc))
+
+    def append(sentence: str, desc: str) -> None:
+        nonlocal t
+        if sentence.split("，")[0][:6] in t:
+            return
+        if _looks_en(t + " " + sentence):
+            if sentence[:1].islower():
+                sentence = sentence[:1].upper() + sentence[1:]
+            t = t.rstrip(".。,，; ") + ". " + sentence.rstrip(".") + "."
+        else:
+            t = t.rstrip("。.，, ") + "。" + sentence.rstrip("。.") + "。"
+        changes.append(("补齐", desc))
+
+    # ---- 硬修复：删
+    if any("腮红" in m for m in msgs):
+        pat = r"[，,；;]?[^，,；;。]{0,10}(?:腮红|红晕|微醺妆|晒伤妆|红扑扑|两颊[^，,；;。]{0,6}血色)[^，,；;。]{0,10}"
+        new_t = re.sub(pat, "，两颊均匀无色差，血色只在唇", t)
+        if new_t != t:
+            t = new_t
+            changes.append(("改写", "腮红 → 『两颊均匀无色差，血色只在唇』"))
+        if not re.search(r"无腮红|no blush|no cheek flush", t, re.I):
+            append("无腮红、无红晕、两颊无成团红色", "反向：关闭腮红")
+    elif any("未关腮红开关" in m for m in msgs):
+        append("no blush, no rosy cheeks, even skin tone", "反向：no blush（关腮红）")
+    if any("虹膜纤维" in m for m in msgs):
+        remove(r"[，,；;]?[^，,；;。]{0,6}(?:放射)?纤维[^，,；;。]{0,6}", "虹膜纤维（2D 写了会脏）")
+    q_hits = sum(1 for w in QUALITY_FILLERS if re.search(re.escape(w), t, re.I))
+    if any("画质词" in m for m in msgs) or q_hits >= 3:
+        for w in QUALITY_FILLERS:
+            remove(r"[，,、\s]*" + re.escape(w), f"画质堆砌词『{w}』")
+    if any("空词无法执行" in m for m in msgs):
+        for w in HARD_FILLERS:
+            remove(r"[，,、\s]*" + re.escape(w) + r"(?:的|地)?", f"空词『{w}』")
+    if any("口语评价词" in m for m in msgs):
+        for w in SOFT_FILLERS:
+            remove(r"[，,、\s]*" + re.escape(w) + r"(?:的|地)?", f"口语评价词『{w}』")
+    if any("不使用 --ar" in m for m in msgs):
+        remove(r"\s*--ar\s+\d+:\d+", "--ar 参数（该平台不支持）")
+
+    t = _tidy(t)
+
+    # ---- 补齐：只补结构性必备项
+    if any(("缺画幅" in m) for m in msgs):
+        r = AUTO_RATIO.get(purpose, "3:4")
+        if _looks_en(t):
+            t = t.rstrip(".。,，; ") + ", " + r + "."
+        else:
+            t = t.rstrip("。.，, ") + "，" + r + "。"
+        changes.append(("补齐", f"画幅 {r}"))
+    en = _looks_en(text)
+    if any(("缺光段" in m or "有光但无光位" in m) for m in msgs):
+        append(DEFAULT_LIGHT_EN if en else DEFAULT_LIGHT, "光位 + 色温 + 光比")
+    if any("缺镜头段" in m for m in msgs):
+        append(DEFAULT_CAMERA_EN if en else DEFAULT_CAMERA, "景别 + 机位 + 焦段")
+    if any("SD 未给反向字段" in m for m in msgs):
+        append(DEFAULT_NEG_SD, "SD 独立反向字段")
+    elif any("未写任何排除" in m for m in msgs):
+        append(DEFAULT_NEG_EN if en else DEFAULT_NEG, "反向排除句")
+    if any("既没写脸型也没写骨相" in m for m in msgs):
+        if CG_TRIGGER_RE.search(t) or re.search(r"仙侠|玄幻|国漫|3D|CG|写实|CG|厚涂", t):
+            append(PLACEHOLDER_FACE, "中性骨相句（占位，建议按人设替换）")
+        else:
+            unresolved.append("缺脸型骨相：按人设补「脸型 + 颧弓/下颌线/折叠度」两点（2D 用脸型词，3D/写实用折叠度）")
+
+    # ---- 需创作判断，无法自动
+    for m in msgs:
+        if ("长度" in m and "上限" in m):
+            unresolved.append("长度超限：需人工压缩（先砍解释句与重复形容）")
+        elif "动作过多" in m:
+            unresolved.append("动作过多：需二选一（一条视频/一张图只留一个主要动作）")
+        elif "既要求写文字又要求无文字" in m:
+            unresolved.append("文字冲突：决定「要字」还是「不要字」")
+        elif "MJ 没有 negative prompt" in m:
+            unresolved.append("MJ 负向：需改为 `--no a,b,c` 写法")
+        elif "美瞳，但没写虹膜结构" in m:
+            unresolved.append("美瞳缺结构：补「放射纤维 + 主色/边色两层」")
+        elif "有虹膜但没写锁边" in m:
+            unresolved.append("美瞳缺锁边：补「细深色锁边」")
+        elif "缺风格段" in m:
+            unresolved.append("缺风格段：需定一个风格族（写实摄影 / 二次元 / 3D 渲染 / 国风 / 平面）")
+        elif "场景未分层" in m:
+            unresolved.append("场景未分层：补「前景压角 + 中景 + 远景」三层")
+        elif "多格图未封顶" in m:
+            unresolved.append("多格未封顶：补「仅此 N 格，不加额外画格」")
+        elif "模态" in m or "串味" in m:
+            unresolved.append("风格串味：需决定保留哪一种画法")
+
+    fixed = _tidy(t)
+    fixed_res = lint(fixed, platform, purpose, length, energy, mj_version)
+    return {
+        "text": fixed,
+        "changes": changes,
+        "unresolved": unresolved,
+        "score_before": res.score,
+        "score_after": fixed_res.score,
+        "issues_after": [i.as_dict() for i in fixed_res.issues],
+        "counts_after": fixed_res.counts,
+    }
+
+
+def render_fix(orig: "Result", fix: dict, as_json: bool = False) -> str:
+    if as_json:
+        return json.dumps({
+            "score_before": fix["score_before"],
+            "score_after": fix["score_after"],
+            "counts_after": fix["counts_after"],
+            "changes": [{"op": op, "what": w} for op, w in fix["changes"]],
+            "unresolved": fix["unresolved"],
+            "fixed_prompt": fix["text"],
+            "issues_after": fix["issues_after"],
+        }, ensure_ascii=False, indent=2)
+
+    lines = ["=== 自动规避版 ===",
+             f"原判分：{fix['score_before']} → 规避版：{fix['score_after']}"
+             f"   [P0×{fix['counts_after']['P0']} P1×{fix['counts_after']['P1']} P2×{fix['counts_after']['P2']}]"]
+    if fix["changes"]:
+        lines.append(f"已改 {len(fix['changes'])} 处：")
+        for op, w in fix["changes"]:
+            lines.append(f"  · {op}：{w}")
+    else:
+        lines.append("机检未发现可自动修复项。")
+    if fix["unresolved"]:
+        lines.append(f"需你确认 {len(fix['unresolved'])} 条（不自动改，涉及创作判断）：")
+        for u in fix["unresolved"]:
+            lines.append(f"  · {u}")
+    lines += ["", "—— 规避版全文（可直接粘）——", fix["text"], ""]
+    lines.append("（自动改的是「结构与冲突」，不是「人设」；补齐项用的是通用默认值，可按需替换）")
+    return "\n".join(lines)
+
+
 # ---------------------------------------------------------------- 输出
 
 def render(res: Result, as_json: bool = False) -> str:
@@ -1171,6 +1384,28 @@ def render(res: Result, as_json: bool = False) -> str:
 
 
 # ---------------------------------------------------------------- 自测
+
+FIX_TESTS = [
+    {"name": "规避版：堆砌 + 腮红 + 缺结构",
+     "text": "3D国漫，超写实，8k, masterpiece, 一个唯美的仙侠女修，两颊腮红明显，站在云海天阶，高级感，大气",
+     "platform": "seedream", "purpose": "portrait", "min_after": 90, "min_changes": 3},
+    {"name": "规避版：SD 的 --ar 应被删除",
+     "text": "product photo, ceramic cup, oak table, softbox left 45deg, 85mm f/5.6, --ar 3:4",
+     "platform": "sd", "purpose": "poster", "min_after": 80, "min_changes": 1},
+    {"name": "规避版：2D 写虹膜纤维应被删",
+     "text": "日系赛璐璐，平涂，少女特写，浅棕虹膜带放射纤维，细深色锁边，一个锐利高光，主光左上45度，5600K，光比1:3，85mm f2.8，1:1，无文字无水印",
+     "platform": "seedream", "purpose": "portrait", "min_after": 95, "min_changes": 1},
+    {"name": "规避版：好词不该被改动",
+     "text": ("3D 国漫电影级，PBR 材质。女剑修立于冰裂岩台，右手握剑斜指地面；丹凤眼，睑裂长宽比 2.2:1，"
+              "内眦下勾、外眦上挑 10°；长鹅蛋脸，颧弓不外扩，下颌线薄；银白长发高束，月白交领长袍。"
+              "前景断剑斜插占 12%，远景云海占 1/8。顶光柔冷 6500K，光比 1:4。齐眼高度，中景，35mm 深焦。2:3，无腮红，无文字。"),
+     "platform": "seedream", "purpose": "portrait", "min_after": 96, "min_changes": 0},
+    {"name": "规避版：两颊血色应改写为『血色只在唇』",
+     "text": ("3D 国漫电影级，PBR 材质。女剑修，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊极淡血色；"
+              "月白交领长袍。前景断剑占 12%，远景云海占 1/8。顶光柔冷 6500K，光比 1:4。"
+              "齐眼高度，中景，35mm 深焦。2:3，无文字。"),
+     "platform": "seedream", "purpose": "portrait", "min_after": 95, "min_changes": 1},
+]
 
 SELF_TESTS = [
     {
@@ -1490,8 +1725,23 @@ def self_test() -> int:
         if not ok:
             for i in r.issues:
                 print(f"        {i.level} {i.kind}: {i.msg}")
+    total = len(SELF_TESTS)
+    for case in FIX_TESTS:
+        r = lint(case["text"], case["platform"], case["purpose"])
+        fx = autofix(case["text"], case["platform"], case["purpose"], r)
+        ok = (fx["score_after"] >= case["min_after"]
+              and fx["counts_after"]["P0"] <= case.get("max_p0_after", 0)
+              and len(fx["changes"]) >= case.get("min_changes", 1))
+        total += 1
+        if not ok:
+            failed += 1
+        print(f"[{'PASS' if ok else 'FAIL'}] {case['name']}  score={r.score}→{fx['score_after']} "
+              f"改动={len(fx['changes'])}")
+        if not ok:
+            print(f"        期望 ≥{case['min_after']} 分、P0≤{case.get('max_p0_after', 0)}、"
+                  f"至少 {case.get('min_changes', 1)} 处改动")
     print("")
-    print(f"自测：{len(SELF_TESTS) - failed}/{len(SELF_TESTS)} 通过")
+    print(f"自测：{total - failed}/{total} 通过")
     return 0 if failed == 0 else 1
 
 
@@ -1512,6 +1762,9 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--stdin", action="store_true",
                    help="从管道读入提示词（需显式开启；无参数时不再自动读 stdin，避免卡住）")
     p.add_argument("--json", action="store_true", help="输出 JSON")
+    p.add_argument("--fix", action="store_true",
+                   help="机检后自动生成规避版（删冲突/堆砌 + 补结构项）")
+    p.add_argument("--fix-out", help="把规避版全文写入指定文件")
     p.add_argument("--self-test", action="store_true", help="运行内置自测")
     args = p.parse_args(argv)
 
@@ -1538,6 +1791,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
 
     res = lint(text, args.platform, args.purpose, args.length, args.energy, args.mj_version)
+    if args.fix:
+        fix = autofix(text, args.platform, args.purpose, res,
+                      args.length, args.energy, args.mj_version)
+        if args.fix_out:
+            with open(args.fix_out, "w", encoding="utf-8") as f:
+                f.write(fix["text"])
+        if args.json:
+            print(render_fix(res, fix, as_json=True))
+        else:
+            print(render(res))
+            print()
+            print(render_fix(res, fix))
+        return 0 if fix["counts_after"]["P0"] == 0 else 1
     print(render(res, as_json=args.json))
     return 0 if res.counts["P0"] == 0 else 1
 

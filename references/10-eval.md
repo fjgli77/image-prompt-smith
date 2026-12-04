@@ -85,6 +85,13 @@ python scripts/prompt_lint.py --file prompt.txt --platform seedream
 
 # 机器可读
 python scripts/prompt_lint.py --file prompt.txt --json
+
+# 直接给规避版（推荐：机检 + 自动修复一次跑完）
+python scripts/prompt_lint.py --file prompt.txt --platform seedream --purpose portrait \
+       --fix --fix-out prompt_fixed.txt
+
+# 机器可读的规避版（含改动清单与前后分）
+python scripts/prompt_lint.py --file prompt.txt --fix --json
 ```
 
 输出示例：
@@ -103,6 +110,17 @@ python scripts/prompt_lint.py --file prompt.txt --json
 ```
 
 **脚本是启发式**：命中后自己复核，不要机械照改。P0 必须处理后重跑一次。
+
+### 3.1 `--fix` 做什么、不做什么
+
+| 做（自动） | 不做（列进"待你确认"） |
+|---|---|
+| 删冲突词、删画质堆砌、删空词、删违规平台参数（如 SD 的 `--ar`） | 压缩超长（要先判断砍哪句） |
+| 补结构性必备项：画幅、光位+色温+光比、镜头、反向 | 动作二选一、要不要写字、换风格族 |
+| 缺脸型时给一句**中性骨相占位**（3D/写实向） | 改脸型、发色、服装、身份（一个字都不改） |
+
+输出固定三段：**已改清单 → 待你确认 → 规避版全文**，并给前后分数。
+若分数没升，说明问题在结构不在词，回去重写而不是硬修。
 
 ---
 
