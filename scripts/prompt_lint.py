@@ -470,6 +470,20 @@ FACE_BONE = ["颧骨", "颧弓", "下颌角", "下颌线", "下颏", "下巴", "
 BLUSH_WORDS = ["腮红", "晒伤妆", "微醺妆", "红晕", "红扑扑", "气色好", "rosy cheeks", "heavy blush", "blush", "cheek flush"]
 FACE_PURPOSES = {"portrait", "turnaround", "character_sheet", "asset", "profile_page", "cover"}
 
+# 手与足（见 hand-foot.md §三 / §八）
+HOLD_RE = re.compile(r"(握剑|握刀|握杯|握着|持剑|持杯|持伞|手持|手中拿|托着|捏着|拎着|握着枪|握杖)", re.I)
+CONTACT_RE = re.compile(r"(掌中|掌心|掌侧|环握|包住|包握|贴住|指腹|柄在|托住底|托底|指缝不穿|压住柄|压在上方)")
+BAREFOOT_RE = re.compile(r"(赤足|光脚|裸足|赤脚|bare ?feet|barefoot)", re.I)
+
+# 站姿与表情（见 pose.md §二 / expression-specs.md §一）
+EMOTION_WORDS = ["开心", "高兴", "快乐", "悲伤", "难过", "伤心", "愤怒", "生气", "惊讶",
+                 "害怕", "恐惧", "厌恶", "委屈", "得意", "害羞", "慌张"]
+FACE_ACTION_RE = re.compile(
+    r"(眉心|眉内侧|眉尾|挑眉|皱眉|蹙|眼睑|外眼角|眼下|眼尾|眯|嘴角|抿|露齿|"
+    r"鼻梁皱|鼻翼|咬肌|皱纹|垂眸|眼白)", re.I)
+POSE_RE = re.compile(r"(站立|站姿|立绘|全身|standing|full[- ]?body)", re.I)
+POSE_WEIGHT_RE = re.compile(r"(重心|承重|对立式|contrapposto|weight (on|shifted)|胯.*倾|肩线)", re.I)
+
 # 美瞳体检（见 references/character/eye-lens.md §一）
 CONTACT_WORDS = ["美瞳", "彩色隐形", "circle lens", "contact lens", "color contacts", "colored contacts"]
 IRIS_STRUCT = ["虹膜", "iris", "limbal", "锁边", "纤维", "着色直径"]
@@ -819,6 +833,47 @@ def lint(text: str, platform: str = "unknown", purpose: str = "general",
         res.issues.append(Issue(
             "P2", "眼部", "2D / 低模取向却写了虹膜纤维",
             "2D 系只留『上眼睑深色弧线 + 一个高光』；纤维属 3D/写实层，写进 2D 必脏（eye-lens.md §八 8.1）"))
+
+    # 4.10) 赤足（见 hand-foot.md §八–§九）
+    if BAREFOOT_RE.search(text):
+        if not re.search(r"(五趾|五个脚趾|five toes|十趾|10 toes)", text, re.I):
+            res.issues.append(Issue(
+                "P1", "手足", "赤足了但没写五趾",
+                "补 `five toes on each foot`（明确数字是唯一防数错手段），并写趾序（大趾最长 / 第二趾最长）；"
+                "见 hand-foot.md §八–§九"))
+        elif not re.search(r"(足弓|arch of foot|high arch)", text, re.I):
+            res.issues.append(Issue(
+                "P2", "手足", "赤足没写足弓",
+                "补 `足弓高而连续` / `visible arch of foot`；不写足弓，脚底就是一块平板（hand-foot.md §八）"))
+
+    # 4.11) 持物穿模（见 hand-foot.md §三 / §五）
+    if HOLD_RE.search(text) and not CONTACT_RE.search(text):
+        res.issues.append(Issue(
+            "P2", "手足", "持物没写接触关系（易穿模）",
+            "补「四指环握 / 掌心托底 / 指腹贴住 / 柄在掌中」任一；或换动词：握 → 托、搭、扶（hand-foot.md §五）"))
+
+    # 4.12) 高危手势（结构必崩，见 hand-foot.md §四）
+    if re.search(r"(十指相扣|十指交叉|手指交叉|fingers? interlocked|interlocking fingers)", text, re.I):
+        res.issues.append(Issue(
+            "P1", "手足", "十指相扣 / 交叉手指（结构必崩）",
+            "改成「双手交叠，指尖相搭」或「双手交握置于膝上」；十指相扣是穿模率最高的手势，"
+            "重绘也难救（hand-foot.md §四 高危动作降级表）"))
+
+    # 4.13) 站姿（见 pose.md §二）
+    if POSE_RE.search(text) and re.search(r"(站立|站姿|standing)", text, re.I):
+        if not POSE_WEIGHT_RE.search(text):
+            res.issues.append(Issue(
+                "P2", "姿态", "站姿没写重心/三根线",
+                "补「重心落在右腿，左腿微屈；肩线与胯线反向」；不写重心，人物就是双脚平均受力的立牌"
+                "（pose.md §二）"))
+
+    # 4.14) 表情（见 expression-specs.md §一）
+    emo = [w for w in EMOTION_WORDS if w in text]
+    if emo and purpose in FACE_PURPOSES and not FACE_ACTION_RE.search(text):
+        res.issues.append(Issue(
+            "P1", "表情", f"只写了情绪词（{'、'.join(emo[:3])}），没有任何面部动作",
+            "把情绪拆成 2–3 个区：眉心下压 / 下眼睑上移 / 嘴角上提 2mm；"
+            "只给情绪词，出来的是影楼样片脸（expression-specs.md §一）"))
 
     # 5) 质量词堆砌
     q = find_terms(text, QUALITY_WORDS)
@@ -1243,6 +1298,13 @@ def autofix(text: str, platform: str, purpose: str, res: "Result",
             append("无腮红、无红晕、两颊无成团红色", "反向：关闭腮红")
     elif any("未关腮红开关" in m for m in msgs):
         append("no blush, no rosy cheeks, even skin tone", "反向：no blush（关腮红）")
+
+    if any("十指相扣" in m or "交叉手指" in m for m in msgs):
+        new_t = re.sub(r"(?:双手)?(十指相扣|十指交叉|手指交叉|fingers? interlocked|interlocking fingers)",
+                       "双手交叠，指尖相搭", t, flags=re.I)
+        if new_t != t:
+            t = new_t
+            changes.append(("改写", "十指相扣 → 『双手交叠，指尖相搭』"))
     if any("虹膜纤维" in m for m in msgs):
         remove(r"[，,；;]?[^，,；;。]{0,6}(?:放射)?纤维[^，,；;。]{0,6}", "虹膜纤维（2D 写了会脏）")
     q_hits = sum(1 for w in QUALITY_FILLERS if re.search(re.escape(w), t, re.I))
@@ -1277,6 +1339,16 @@ def autofix(text: str, platform: str, purpose: str, res: "Result",
         append(DEFAULT_NEG_SD, "SD 独立反向字段")
     elif any("未写任何排除" in m for m in msgs):
         append(DEFAULT_NEG_EN if en else DEFAULT_NEG, "反向排除句")
+    if any("站姿没写重心" in m for m in msgs):
+        append("重心落在右腿，左腿微屈，肩线与胯线反向，三个面不同向" if not _looks_en(t)
+               else "contrapposto, weight on the right leg, hips tilted, shoulders counter-tilted",
+               "站姿补齐重心与三根线")
+    if any("赤足了但没写五趾" in m for m in msgs):
+        append("five toes on each foot, big toe the longest" if _looks_en(t)
+               else "五趾，大脚趾最长，趾缝清晰", "赤足补齐五趾与趾序")
+    if any("赤足没写足弓" in m for m in msgs):
+        append("visible arch of foot" if _looks_en(t)
+               else "足弓高而连续，内侧一道新月弧线", "赤足补齐足弓")
     if any("既没写脸型也没写骨相" in m for m in msgs):
         if CG_TRIGGER_RE.search(t) or re.search(r"仙侠|玄幻|国漫|3D|CG|写实|CG|厚涂", t):
             append(PLACEHOLDER_FACE, "中性骨相句（占位，建议按人设替换）")
@@ -1297,6 +1369,10 @@ def autofix(text: str, platform: str, purpose: str, res: "Result",
             unresolved.append("美瞳缺结构：补「放射纤维 + 主色/边色两层」")
         elif "有虹膜但没写锁边" in m:
             unresolved.append("美瞳缺锁边：补「细深色锁边」")
+        elif "只写了情绪词" in m:
+            unresolved.append("只写情绪词：补 2–3 个面部动作（眉心下压 / 下眼睑上移 / 嘴角上提 2mm）")
+        elif "持物没写接触关系" in m:
+            unresolved.append("持物缺接触关系：补『四指环握 / 掌心托底 / 指腹贴住』，或把「握」改成「托、搭、扶」")
         elif "缺风格段" in m:
             unresolved.append("缺风格段：需定一个风格族（写实摄影 / 二次元 / 3D 渲染 / 国风 / 平面）")
         elif "场景未分层" in m:
@@ -1400,6 +1476,18 @@ FIX_TESTS = [
               "内眦下勾、外眦上挑 10°；长鹅蛋脸，颧弓不外扩，下颌线薄；银白长发高束，月白交领长袍。"
               "前景断剑斜插占 12%，远景云海占 1/8。顶光柔冷 6500K，光比 1:4。齐眼高度，中景，35mm 深焦。2:3，无腮红，无文字。"),
      "platform": "seedream", "purpose": "portrait", "min_after": 96, "min_changes": 0},
+    {"name": "规避版：站姿自动补重心",
+     "text": ("3D国漫，女剑修站立，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊无色差，无腮红，"
+              "月白长袍，主光左前45度6500K光比1:4，齐眼高度，中景，85mm f2.8，2:3，无文字"),
+     "platform": "seedream", "purpose": "portrait", "min_after": 98, "min_changes": 1},
+    {"name": "规避版：赤足自动补五趾",
+     "text": ("3D国漫，女修赤足立于石阶，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊无色差，无腮红，"
+              "月白长袍，主光左前45度6500K光比1:4，85mm f2.8，2:3，无文字"),
+     "platform": "seedream", "purpose": "portrait", "min_after": 96, "min_changes": 1},
+    {"name": "规避版：十指相扣改交叠相搭",
+     "text": ("3D国漫，女子双手十指相扣，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊无色差，无腮红，主光左前45度5600K光比1:3，"
+              "齐眼高度，中景，85mm f2.8，2:3，无文字"),
+     "platform": "seedream", "purpose": "portrait", "min_after": 96, "min_changes": 1},
     {"name": "规避版：两颊血色应改写为『血色只在唇』",
      "text": ("3D 国漫电影级，PBR 材质。女剑修，长鹅蛋脸，颧弓不外扩，下颌线薄，两颊极淡血色；"
               "月白交领长袍。前景断剑占 12%，远景云海占 1/8。顶光柔冷 6500K，光比 1:4。"
